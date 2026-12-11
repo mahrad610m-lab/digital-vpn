@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital VPN — Free V2Ray configs, tested every hour</title>
+<meta name="description" content="Free V2Ray configs (VLESS, VMess, Trojan, Shadowsocks), re-tested every hour. One subscription link for v2rayNG, Streisand, V2Box and Hiddify.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eaf7ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07130c" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a34a'/%3E%3Cpath d='M32 12l16 6v12c0 11-7 19-16 22-9-3-16-11-16-22V18z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --accent:#16a34a; --accent-2:#22c55e; --accent-ink:#ffffff; --accent-soft:rgba(34,197,94,.14);
+  --bg:#eaf6ee; --bg-2:#f6fbf7; --ink:#0d1f14; --muted:#4b6354; --line:rgba(13,60,30,.12);
+  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.78); --glass-border:rgba(255,255,255,.75);
+  --shadow:0 10px 30px -12px rgba(16,80,40,.25); --blob1:#86efac; --blob2:#a7f3d0; --blob3:#bbf7d0;
+  --radius:22px; --code:#f1f8f3;
+}
+:root[data-theme="dark"]{
+  --accent:#22c55e; --accent-2:#4ade80; --accent-ink:#04140a; --accent-soft:rgba(74,222,128,.14);
+  --bg:#06110a; --bg-2:#0a1a10; --ink:#e6f4ea; --muted:#94b19f; --line:rgba(160,255,190,.12);
+  --glass:rgba(20,40,28,.45); --glass-strong:rgba(22,44,31,.72); --glass-border:rgba(140,255,180,.14);
+  --shadow:0 14px 40px -16px rgba(0,0,0,.7); --blob1:#14532d; --blob2:#166534; --blob3:#065f46; --code:#0b1d12;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --accent:#22c55e; --accent-2:#4ade80; --accent-ink:#04140a; --accent-soft:rgba(74,222,128,.14);
+    --bg:#06110a; --bg-2:#0a1a10; --ink:#e6f4ea; --muted:#94b19f; --line:rgba(160,255,190,.12);
+    --glass:rgba(20,40,28,.45); --glass-strong:rgba(22,44,31,.72); --glass-border:rgba(140,255,180,.14);
+    --shadow:0 14px 40px -16px rgba(0,0,0,.7); --blob1:#14532d; --blob2:#166534; --blob3:#065f46; --code:#0b1d12;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;position:relative;background:linear-gradient(180deg,var(--bg),var(--bg-2));color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  overflow-x:hidden}
+.blobs{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blobs i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75}
+.blobs i:nth-child(1){width:340px;height:340px;background:var(--blob1);top:-90px;left:-110px}
+.blobs i:nth-child(2){width:300px;height:300px;background:var(--blob2);top:32%;right:-150px}
+.blobs i:nth-child(3){width:300px;height:300px;background:var(--blob3);top:62%;left:-160px}
+a{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.glass{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;padding:10px 0;padding-top:max(10px,env(safe-area-inset-top))}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-radius:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent-2),var(--accent));display:grid;place-items:center;box-shadow:0 4px 12px -4px var(--accent)}
+.logo svg{width:18px;height:18px}
+nav{display:flex;gap:4px;align-items:center}
+nav a.nl{display:none;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:10px}
+nav a.nl:hover{color:var(--ink);background:var(--accent-soft)}
+@media(min-width:720px){nav a.nl{display:inline-block}}
+.icon-btn{appearance:none;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:20px;height:20px}
+
+/* hero */
+.hero{padding:34px 0 18px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 0 var(--accent-2);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+h1{font-size:clamp(32px,9vw,56px);line-height:1.05;letter-spacing:-.03em;margin:16px 0 12px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:17px;max-width:560px;margin:0 auto 22px}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cta .btn{min-width:240px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:650;font-size:15px;padding:12px 18px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px;transition:transform .1s ease,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:var(--accent-ink);box-shadow:0 8px 22px -10px var(--accent)}
+.btn-ghost{background:var(--glass-strong);color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 0}
+.stat{padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:21px;letter-spacing:-.02em;white-space:nowrap}
+.stat span{font-size:12px;color:var(--muted)}
+
+section{padding:26px 0}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h2{font-size:26px;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+
+/* subscription card */
+.subcard{padding:18px;display:grid;gap:16px}
+@media(min-width:720px){.subcard{grid-template-columns:1fr auto;align-items:center}}
+.urlbox{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:10px 12px;word-break:break-all;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1 1 auto}
+.qr{background:#fff;border-radius:16px;padding:10px;width:200px;height:200px;margin:0 auto;display:grid;place-items:center;border:1px solid var(--line)}
+.qr svg{width:100%;height:100%;display:block}
+.small{font-size:13px;color:var(--muted)}
+
+/* filters + list */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px;margin:16px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{appearance:none;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--glass-strong);color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.list{display:grid;gap:10px}
+@media(min-width:720px){.list{grid-template-columns:1fr 1fr}}
+.cfg{padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+.cfg .meta{flex:1;min-width:0}
+.cfg .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proto{font:700 11px/1 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;padding:5px 7px;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
+.cc{font-size:13px;color:var(--muted);white-space:nowrap}
+.lat{font-size:13px;font-weight:650;white-space:nowrap}
+.lat.g{color:var(--accent)} .lat.y{color:#ca8a04} .lat.r{color:#dc2626}
+.rmk{font-size:14px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy{appearance:none;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);font:inherit;font-size:14px;font-weight:650;border-radius:12px;padding:9px 14px;cursor:pointer;min-height:40px;flex:none}
+.copy.ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.more{display:flex;justify-content:center;margin-top:14px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+
+/* plan builder */
+.plan{padding:18px;position:relative;overflow:hidden}
+.soon{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+.field{margin:18px 0}
+.field label{display:flex;justify-content:space-between;font-weight:650;margin-bottom:10px;font-size:15px}
+.field label output{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--accent);margin-top:-9px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets .chip{font-size:13px;padding:6px 11px;min-height:34px}
+.preview{margin-top:6px;padding:14px;border-radius:14px;background:var(--code);border:1px dashed var(--accent);font:600 17px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;word-break:break-word}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--muted)}
+.note svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--accent)}
+
+/* how-to */
+.apps{display:grid;gap:10px}
+@media(min-width:720px){.apps{grid-template-columns:repeat(2,1fr)}}
+.app{padding:16px}
+.app h3{margin:0 0 2px;font-size:17px}
+.app .plat{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.app ol{margin:10px 0 10px;padding-left:20px;color:var(--muted);font-size:14px}
+.app ol li{margin:3px 0}
+.app a{font-size:14px;font-weight:650;text-decoration:none}
+
+footer{padding:30px 0 calc(30px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:13px}
+footer p{margin:6px 0}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  background:var(--glass-strong);color:var(--ink);border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:.25s ease;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* apply saved theme before paint (default: follow system) */
+(function(){try{var t=localStorage.getItem('dv-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header>
+  <div class="wrap">
+    <div class="bar glass">
+      <a class="brand" href="#top" aria-label="Digital VPN home">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l7.5 2.8v5.6c0 5-3.2 8.9-7.5 10.6-4.3-1.7-7.5-5.6-7.5-10.6V5.3z" fill="#fff"/><path d="M8.5 12l2.4 2.4 4.6-4.8" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        Digital VPN
+      </a>
+      <nav>
+        <a class="nl" href="#free">Free configs</a>
+        <a class="nl" href="#plans">Plans</a>
+        <a class="nl" href="#howto">How to</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Theme"></button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="hero">
+    <span class="pill"><span class="dot"></span><span id="heroStatus">Checking servers…</span></span>
+    <h1>Free V2Ray configs, <em>tested every hour</em></h1>
+    <p class="lead">VLESS, VMess, Trojan and Shadowsocks servers from public lists, re-checked every hour. Only the ones that answer make it here.</p>
+    <div class="cta">
+      <button class="btn btn-primary" type="button" data-copy-sub>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        Copy subscription link
+      </button>
+      <a class="btn btn-ghost" href="#free">Browse configs</a>
+    </div>
+    <div class="stats">
+      <div class="stat glass"><b id="stCount">—</b><span>working now</span></div>
+      <div class="stat glass"><b id="stLat">—</b><span>median ping</span></div>
+      <div class="stat glass"><b id="stAge">—</b><span>last check</span></div>
+    </div>
+  </section>
+
+  <section id="free">
+    <div class="sec-h">
+      <div>
+        <h2>Free configs</h2>
+        <p class="sub">One link adds every working server to your app.</p>
+      </div>
+    </div>
+
+    <div class="subcard glass">
+      <div>
+        <div class="small" style="margin-bottom:6px;font-weight:650">Subscription link</div>
+        <div class="urlbox" id="subUrl">…</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-primary" type="button" data-copy-sub>Copy subscription link</button>
+          <button class="btn btn-ghost" type="button" id="copyAll">Copy all configs</button>
+        </div>
+        <p class="small" style="margin:10px 0 0">Scan the QR code from another phone, or paste the link into your app as a subscription and tap update.</p>
+      </div>
+      <div class="qr" id="qr" role="img" aria-label="QR code of the subscription link"></div>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Filter by protocol"></div>
+    <div class="list" id="list"><div class="empty glass">Loading configs…</div></div>
+    <div class="more"><button class="btn btn-ghost" type="button" id="moreBtn" hidden>Show more</button></div>
+  </section>
+
+  <section id="plans">
+    <div class="sec-h">
+      <div>
+        <h2>Plans — coming soon</h2>
+        <p class="sub">Build your own plan: choose data and days.</p>
+      </div>
+    </div>
+    <div class="plan glass">
+      <span class="soon">Coming soon</span>
+      <div class="field" style="margin-top:34px">
+        <label for="gb">Data <output id="gbOut">200GB</output></label>
+        <input type="range" id="gb" min="0" max="9" step="1" value="9" aria-describedby="gbTicks">
+        <div class="ticks" id="gbTicks"><span>100MB</span><span>200GB</span></div>
+      </div>
+      <div class="field">
+        <label for="days">Validity <output id="daysOut">7 days</output></label>
+        <input type="range" id="days" min="7" max="365" step="1" value="7">
+        <div class="ticks"><span>7d</span><span>180d</span><span>365d</span></div>
+        <div class="presets" id="dayPresets"></div>
+      </div>
+      <div class="small" style="font-weight:650;margin-bottom:6px">Your config name will look like</div>
+      <div class="preview" id="preview">🔋200GB |📆 7d | Digital VPN</div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-primary" type="button" disabled aria-disabled="true">Get this plan — coming soon</button>
+      </div>
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
+        <span>Paid plans with a fixed data limit and expiry are coming soon, once our own server is ready. Nothing can be bought yet. The free configs above stay free.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="howto">
+    <div class="sec-h">
+      <div>
+        <h2>How to connect</h2>
+        <p class="sub">Copy the subscription link first, then follow your app.</p>
+      </div>
+    </div>
+    <div class="apps">
+      <div class="app glass">
+        <div class="plat">iPhone · iPad</div>
+        <h3>Streisand</h3>
+        <ol>
+          <li>Install Streisand from the App Store.</li>
+          <li>Tap <b>+</b> → <b>Add from clipboard</b> (or Subscription → paste the link).</li>
+          <li>Pull down to refresh, pick a server, tap connect and allow the VPN profile.</li>
+        </ol>
+        <a href="https://apps.apple.com/app/streisand/id6450534064" rel="noopener noreferrer" target="_blank">App Store ↗</a>
+      </div>
+      <div class="app glass">
+        <div class="plat">iPhone · iPad</div>
+        <h3>V2Box</h3>
+        <ol>
+          <li>Install V2Box from the App Store.</li>
+          <li>Open <b>Configs</b> → <b>+</b> → <b>Add subscription</b>, paste the link, save.</li>
+          <li>Tap update, choose a server, then switch <b>Connect</b> on.</li>
+        </ol>
+        <a href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" rel="noopener noreferrer" target="_blank">App Store ↗</a>
+      </div>
+      <div class="app glass">
+        <div class="plat">Android</div>
+        <h3>v2rayNG</h3>
+        <ol>
+          <li>Install v2rayNG (Google Play or GitHub release).</li>
+          <li>Menu ☰ → <b>Subscription group setting</b> → <b>+</b>, paste the link, save.</li>
+          <li>⋮ → <b>Update subscription</b>, then ⋮ → <b>Test all real delay</b>, pick the fastest and tap ▶.</li>
+        </ol>
+        <a href="https://github.com/2dust/v2rayNG/releases" rel="noopener noreferrer" target="_blank">Download ↗</a>
+      </div>
+      <div class="app glass">
+        <div class="plat">iOS · Android · Windows · macOS · Linux</div>
+        <h3>Hiddify</h3>
+        <ol>
+          <li>Install Hiddify for your device.</li>
+          <li>Tap <b>New profile</b> → <b>Add from clipboard</b>.</li>
+          <li>Tap the big connect button; Hiddify picks the best server for you.</li>
+        </ol>
+        <a href="https://github.com/hiddify/hiddify-app/releases" rel="noopener noreferrer" target="_blank">Download ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><b>Digital VPN</b> · Free configs refreshed hourly</p>
+  <p>Free servers come from public lists and are run by third parties. Don't send passwords or private data over a server you don't trust.</p>
+  <p>No trackers, no cookies, no analytics.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- tiny QR encoder (byte mode, ECC M, versions 1-40) ---------- */
+const QR=(()=>{
+  const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+  const BLK=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const dataCw=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  function rsDiv(d){const r=new Array(d-1).fill(0);r.push(1);let root=1;for(let i=0;i<d;i++){for(let j=0;j<r.length;j++){r[j]=mul(r[j],root);if(j+1<r.length)r[j]^=r[j+1]}root=mul(root,2)}return r}
+  function rsRem(data,div){const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r}
+  function encode(text){
+    const bytes=Array.from(new TextEncoder().encode(text));
+    let v=1;for(;v<=40;v++){const cc=v<=9?8:16;if(4+cc+bytes.length*8<=dataCw(v)*8)break}
+    if(v>40)throw Error('too long');
+    const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,v<=9?8:16);bytes.forEach(b=>put(b,8));
+    const cap=dataCw(v)*8;put(0,Math.min(4,cap-bits.length));put(0,(8-bits.length%8)%8);
+    for(let p=0xEC;bits.length<cap;p^=0xEC^0x11)put(p,8);
+    const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+    // ecc + interleave
+    const nb=BLK[v],el=ECC[v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),div=rsDiv(el),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const dat=data.slice(k,k+sl-el+(i<ns?0:1));k+=dat.length;const e=rsRem(dat,div);if(i<ns)dat.push(0);blocks.push(dat.concat(e))}
+    const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+    // matrix
+    const n=v*4+17,M=[...Array(n)].map(()=>Array(n).fill(false)),F=[...Array(n)].map(()=>Array(n).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<n;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(n-4,3);finder(3,n-4);
+    let al=[];if(v>1){const na=Math.floor(v/7)+2,st=v==32?26:Math.ceil((v*4+4)/(na*2-2))*2;al=[6];for(let p=n-7;al.length<na;p-=st)al.splice(1,0,p)}
+    const L=al.length;for(let i=0;i<L;i++)for(let j=0;j<L;j++){if((i==0&&j==0)||(i==0&&j==L-1)||(i==L-1&&j==0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(al[i]+dx,al[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+    const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)==1;
+      for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+      for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,true)};
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const bit=((b>>>i)&1)==1,a=n-11+i%3,c=Math.floor(i/3);set(a,c,bit);set(c,a,bit)}}
+    let i=0;for(let right=n-1;right>=1;right-=2){if(right==6)right=5;for(let vt=0;vt<n;vt++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?n-1-vt:vt;if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)==1;i++}}}
+    const masks=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+    const apply=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&masks[m](x,y))M[y][x]=!M[y][x]};
+    const penalty=()=>{let p=0,dark=0;for(let a=0;a<2;a++)for(let y=0;y<n;y++){let run=1;for(let x=1;x<=n;x++){const c=x<n&&(a?M[x][y]:M[y][x])===(a?M[x-1][y]:M[y][x-1]);if(c)run++;else{if(run>=5)p+=run-2;run=1}}}
+      for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+      M.forEach(r=>r.forEach(c=>dark+=c));p+=Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10;return p};
+    let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=penalty();if(p<bp){bp=p;best=m}apply(m)}
+    apply(best);fmt(best);return M;
+  }
+  function svg(text,quiet=3){const M=encode(text),n=M.length,s=n+quiet*2;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+quiet},${y+quiet}h1v1h-1z`}));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#0b2415"/></svg>`}
+  return {encode,svg};
+})();
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const toastEl=$('#toast');let toastT;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),1800)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){
+    const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);
+    t.select();t.setSelectionRange(0,text.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();return ok}
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>0x1F1E6+c.charCodeAt(0)-65)):'🌐';
+const PNAME={vless:'VLESS',vmess:'VMess',trojan:'Trojan',ss:'Shadowsocks'};
+let regionName=null;try{regionName=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
+
+/* ---------- theme ---------- */
+const root=document.documentElement,themeBtn=$('#themeBtn'),mq=matchMedia('(prefers-color-scheme: dark)');
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+function paintThemeBtn(){themeBtn.innerHTML=isDark()?SUN:MOON;themeBtn.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode');
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=isDark()?'#07130c':'#eaf7ef')}
+themeBtn.onclick=()=>{const next=isDark()?'light':'dark';
+  if((next==='dark')===mq.matches){delete root.dataset.theme;try{localStorage.removeItem('dv-theme')}catch(e){}} // back to following system
+  else{root.dataset.theme=next;try{localStorage.setItem('dv-theme',next)}catch(e){}}
+  paintThemeBtn()};
+mq.addEventListener?.('change',paintThemeBtn);paintThemeBtn();
+
+/* ---------- subscription link + QR ---------- */
+const SUB_URL=new URL('sub/sub.txt',location.href).href;
+$('#subUrl').textContent=SUB_URL;
+try{$('#qr').innerHTML=QR.svg(SUB_URL)}catch(e){$('#qr').textContent='QR unavailable'}
+document.querySelectorAll('[data-copy-sub]').forEach(b=>b.onclick=async()=>toast(await copy(SUB_URL)?'Subscription link copied':'Copy failed — long-press the link'));
+
+/* ---------- configs ---------- */
+let ALL=[],filter='all',shown=12;
+function ago(iso){const s=(Date.now()-Date.parse(iso))/1000;if(!isFinite(s))return '—';if(s<90)return 'just now';const m=Math.round(s/60);if(m<60)return m+'m ago';const h=Math.round(m/60);return h<48?h+'h ago':Math.round(h/24)+'d ago'}
+function render(){
+  const rows=ALL.filter(c=>filter==='all'||c.protocol===filter),list=$('#list');
+  if(!rows.length){list.innerHTML='<div class="empty glass">No working configs right now. The next check runs within the hour.</div>';$('#moreBtn').hidden=true;return}
+  list.innerHTML=rows.slice(0,shown).map((c,i)=>{const l=c.latency_ms,cls=l<300?'g':l<800?'y':'r';
+    const cn=c.country?(regionName?.of(c.country)||c.country):'Unknown';
+    return `<div class="cfg glass"><div class="meta"><div class="top"><span class="proto">${esc(PNAME[c.protocol]||c.protocol)}</span>
+      <span class="cc">${flag(c.country)} ${esc(cn)}</span><span class="lat ${cls}">${esc(l)} ms</span></div>
+      <div class="rmk" title="${esc(c.remark)}">${esc(c.remark)}</div></div>
+      <button class="copy" type="button" data-i="${ALL.indexOf(c)}" aria-label="Copy ${esc(c.remark)}">Copy</button></div>`}).join('');
+  const more=$('#moreBtn');more.hidden=rows.length<=shown;more.textContent=`Show more (${rows.length-shown} left)`;
+}
+$('#list').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const ok=await copy(ALL[+b.dataset.i].link);
+  if(ok){b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1500)}toast(ok?'Config copied':'Copy failed')});
+$('#moreBtn').onclick=()=>{shown+=12;render()};
+$('#copyAll').onclick=async()=>toast(ALL.length&&await copy(ALL.map(c=>c.link).join('\n'))?`${ALL.length} configs copied`:'Nothing to copy yet');
+function chips(){const counts={all:ALL.length};ALL.forEach(c=>counts[c.protocol]=(counts[c.protocol]||0)+1);
+  $('#chips').innerHTML=['all','vless','vmess','trojan','ss'].filter(p=>counts[p]).map(p=>`<button class="chip" type="button" data-p="${p}" aria-pressed="${p===filter}">${p==='all'?'All':PNAME[p]} · ${counts[p]}</button>`).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.p;shown=12;chips();render()});
+
+fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+  ALL=(d.configs||[]).slice().sort((a,b)=>a.latency_ms-b.latency_ms);
+  const lats=ALL.map(c=>c.latency_ms).sort((a,b)=>a-b);
+  $('#stCount').textContent=ALL.length;$('#stLat').textContent=lats.length?lats[Math.floor(lats.length/2)]+' ms':'—';
+  $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} servers online · checked ${ago(d.updated_at)}`;
+  chips();render();
+}).catch(()=>{$('#list').innerHTML='<div class="empty glass">Couldn\'t load the config list. The subscription link above still works.</div>';$('#heroStatus').textContent='Tested every hour'});
+
+/* ---------- plan builder (preview only) ---------- */
+const STEPS=[0.1,0.5,1,5,10,20,50,100,150,200];   // GB
+const fmtData=gb=>gb<1?Math.round(gb*1000)+'MB':gb+'GB';
+const gb=$('#gb'),days=$('#days');
+$('#dayPresets').innerHTML=[7,14,30,90,180,365].map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="false">${d}d</button>`).join('');
+$('#dayPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;days.value=b.dataset.d;plan()});
+const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+function plan(){const d=fmtData(STEPS[+gb.value]),n=+days.value;
+  $('#gbOut').textContent=d;$('#daysOut').textContent=n+(n===1?' day':' days');
+  $('#preview').textContent=`🔋${d} |📆 ${n}d | Digital VPN`;
+  document.querySelectorAll('#dayPresets .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.d===n)));
+  fill(gb);fill(days)}
+gb.oninput=plan;days.oninput=plan;plan();
+</script>
+</body>
+</html>
