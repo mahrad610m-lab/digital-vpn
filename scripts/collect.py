@@ -41,6 +41,7 @@ PROTOCOLS = ("vless", "vmess", "trojan")   # TLS/Reality only: plain SS and no-T
 TIMEOUT = 3.0            # seconds, per TCP connect and per TLS handshake
 CONCURRENCY = 250
 MAX_CANDIDATES = 5000    # cap on how many unique links get tested per run
+IRAN_CHECKED_SOURCES = {SOURCES[0]}   # OpenRay iran_top100_checked
 REAL_TEST_MAX = 800      # fastest reachable configs sent to the Xray test
 MAX_LATENCY_MS = 200     # only keep configs that answer within this
 KEEP = 100               # fastest working configs to publish
@@ -231,11 +232,14 @@ def lookup_countries(hosts: list[str]) -> dict[str, str]:
 # -------------------------------------------------------------------- main ---
 async def main() -> int:
     links: list[str] = []
+    iran_checked: set[str] = set()   # links from lists already tested inside Iran
     for url in SOURCES:
         try:
             found = LINK_RE.findall(fetch(url))
             print(f"[source] {len(found):6d} links  {url}")
             links += found
+            if url in IRAN_CHECKED_SOURCES:
+                iran_checked.update(l.strip() for l in found)
         except Exception as e:
             print(f"[source] FAILED {url}: {e}", file=sys.stderr)
 
@@ -253,6 +257,7 @@ async def main() -> int:
         if info["key"] in seen:
             continue
         seen.add(info["key"])
+        info["iran"] = link in iran_checked
         cands.append((link, info))
     print(f"[parse] {len(links)} raw -> {len(cands)} unique candidates")
 
@@ -266,12 +271,19 @@ async def main() -> int:
     print(f"[test] {len(alive)}/{len(cands)} reachable in {time.time() - t0:.0f}s")
 
     # real traffic test through Xray core
-    alive.sort(key=lambda x: x[0])
+    alive.sort(key=lambda x: (not x[2]["iran"], x[0]))
     alive = alive[:REAL_TEST_MAX]
     from xraytest import test_links
     real = await test_links([l for _, l, _, _ in alive])
+    alive_before = list(alive)
     alive = [a for a, r in zip(alive, real) if r is not None]
+    speed = {a[1]: r[1] for a, r in zip(alive_before, real) if r is not None}
     print(f"[real] {len(alive)} configs carried real traffic")
+
+    # Iran-checked configs first, then by latency
+    # Iran-checked first, then fastest download
+    alive.sort(key=lambda x: (not x[2]["iran"], -speed[x[1]]))
+    print(f"[real] {sum(a[2]['iran'] for a in alive)} of them are Iran-checked")
 
     # one entry per host:port keeps the list diverse
     picked, endpoints, cdn = [], set(), 0
@@ -301,6 +313,9 @@ async def main() -> int:
         cc = geo.get(info["host"]) or flag_to_cc(info["old_remark"])
         if cc:
             row["country"] = cc
+        if info["iran"]:
+            row["iran_checked"] = True
+        row["mbps"] = round(speed.get(link, 0), 1)
         meta.append(row)
 
     OUT.mkdir(parents=True, exist_ok=True)

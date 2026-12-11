@@ -250,12 +250,13 @@ footer p{margin:6px 0}
         <div class="urlbox" id="planUrl" style="max-height:90px;overflow:auto;word-break:break-all"></div>
         <div class="row" style="margin-top:10px">
           <button class="btn btn-primary" type="button" id="copyPlan">Copy config</button>
+          <button class="btn" type="button" id="againPlan">Timeout? Try another</button>
         </div>
         <div class="qr" id="planQr" role="img" aria-label="QR code of your config" style="margin-top:14px"></div>
       </div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
-        <span>Copy the config and paste it into your app, or scan the QR code. Data is unlimited because these are free shared servers. Tap again for a different server.</span>
+        <span>Copy the config and paste it into your app, or scan the QR code. Data is unlimited because these are free shared servers. If it times out, tap “Try another”, or tap Plan next to any config in the list that already works for you.</span>
       </div>
     </div>
   </section>
@@ -412,12 +413,14 @@ function render(){
   list.innerHTML=rows.slice(0,shown).map((c,i)=>{const l=c.latency_ms,cls=l<300?'g':l<800?'y':'r';
     const cn=c.country?(regionName?.of(c.country)||c.country):'Unknown';
     return `<div class="cfg glass"><div class="meta"><div class="top"><span class="proto">${esc(PNAME[c.protocol]||c.protocol)}</span>
-      <span class="cc">${flag(c.country)} ${esc(cn)}</span><span class="lat ${cls}">${esc(l)} ms</span></div>
+      <span class="cc">${flag(c.country)} ${esc(cn)}</span><span class="lat ${cls}">${esc(l)} ms</span>${c.mbps?`<span class="lat g">⚡ ${esc(c.mbps)} Mbps</span>`:''}${c.iran_checked?'<span class="lat g">🇮🇷 ✓</span>':''}</div>
       <div class="rmk" title="${esc(c.remark)}">${esc(c.remark)}</div></div>
-      <button class="copy" type="button" data-i="${ALL.indexOf(c)}" aria-label="Copy ${esc(c.remark)}">Copy</button></div>`}).join('');
+      <div style="display:flex;gap:6px"><button class="copy mkplan" type="button" data-i="${ALL.indexOf(c)}" aria-label="Make a plan from ${esc(c.remark)}">Plan</button>
+      <button class="copy" type="button" data-i="${ALL.indexOf(c)}" aria-label="Copy ${esc(c.remark)}">Copy</button></div></div>`}).join('');
   const more=$('#moreBtn');more.hidden=rows.length<=shown;more.textContent=`Show more (${rows.length-shown} left)`;
 }
-$('#list').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const ok=await copy(ALL[+b.dataset.i].link);
+$('#list').addEventListener('click',async e=>{const pb=e.target.closest('.mkplan');if(pb){makePlan(ALL[+pb.dataset.i]);return}
+  const b=e.target.closest('.copy');if(!b)return;const ok=await copy(ALL[+b.dataset.i].link);
   if(ok){b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1500)}toast(ok?'Config copied':'Copy failed')});
 $('#moreBtn').onclick=()=>{shown+=12;render()};
 $('#copyAll').onclick=async()=>toast(ALL.length&&await copy(ALL.map(c=>c.link).join('\n'))?`${ALL.length} configs copied`:'Nothing to copy yet');
@@ -426,7 +429,7 @@ function chips(){const counts={all:ALL.length};ALL.forEach(c=>counts[c.protocol]
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.p;shown=12;chips();render()});
 
 fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
-  ALL=(d.configs||[]).filter(c=>c.latency_ms<=200).sort((a,b)=>a.latency_ms-b.latency_ms);
+  ALL=(d.configs||[]).filter(c=>c.latency_ms<=200);  /* file order: Iran-checked first, then fastest download */
   const lats=ALL.map(c=>c.latency_ms).sort((a,b)=>a-b);
   $('#stCount').textContent=ALL.length;$('#stLat').textContent=lats.length?lats[Math.floor(lats.length/2)]+' ms':'—';
   $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} servers online · checked ${ago(d.updated_at)}`;
@@ -450,12 +453,17 @@ function b64enc(t){let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fro
 function rename(link,name){
   if(link.startsWith('vmess://')){const c=JSON.parse(b64dec(link.slice(8).split('#')[0]));c.ps=name;return 'vmess://'+b64enc(JSON.stringify(c))}
   return link.split('#')[0]+'#'+encodeURIComponent(name)}
-$('#getPlan').onclick=()=>{if(!ALL.length){toast('Configs still loading');return}
-  const pool=ALL.slice(0,Math.min(10,ALL.length)),pick=pool[Math.floor(Math.random()*pool.length)];
+let LAST=null;
+function makePlan(pick){LAST=pick;
   PLAN_URL=rename(pick.link,`🔋♾️|📆 ${+days.value}d|Digital VPN`);
   $('#planUrl').textContent=PLAN_URL;
   try{$('#planQr').innerHTML=QR.svg(PLAN_URL)}catch(e){$('#planQr').textContent='QR too long — use Copy'}
-  $('#planOut').hidden=false;$('#planOut').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  $('#planOut').hidden=false;$('#planOut').scrollIntoView({behavior:'smooth',block:'nearest'})}
+/* pool: configs already tested inside Iran first, otherwise the whole tested list */
+$('#getPlan').onclick=()=>{if(!ALL.length){toast('Configs still loading');return}
+  const ir=ALL.filter(c=>c.iran_checked),pool=(ir.length>=3?ir:ALL.slice(0,10)).filter(c=>c!==LAST);
+  makePlan(pool.length?pool[Math.floor(Math.random()*pool.length)]:ALL[0])};
+$('#againPlan').onclick=()=>$('#getPlan').click();
 $('#copyPlan').onclick=async()=>toast(await copy(PLAN_URL)?'Config copied':'Copy failed — long-press it');
 </script>
 </body>

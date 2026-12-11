@@ -17,7 +17,10 @@ import time
 import urllib.parse
 from pathlib import Path
 
-TEST_URL = "https://www.gstatic.com/generate_204"
+TEST_URL = "https://www.youtube.com/generate_204"   # must reach YouTube
+SPEED_URL = "https://speed.cloudflare.com/__down?bytes=3000000"
+SPEED_TIMEOUT = 15
+MIN_MBPS = 3.0
 REQ_TIMEOUT = 10          # seconds per proxied request
 BATCH = 40                # outbounds per Xray process
 PARALLEL_BATCHES = 4
@@ -153,6 +156,20 @@ async def _curl(port: int) -> float | None:
         return None
 
 
+async def _speed(port: int, sem) -> float:
+    async with sem:
+        pr = await asyncio.create_subprocess_exec(
+            "curl", "-s", "-o", "/dev/null", "-w", "%{http_code} %{speed_download}",
+            "-m", str(SPEED_TIMEOUT), "--socks5-hostname", f"127.0.0.1:{port}", SPEED_URL,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await pr.communicate()
+        try:
+            code, bps = out.decode().split()
+            return float(bps) * 8 / 1e6 if code == "200" else 0.0
+        except Exception:
+            return 0.0
+
+
 async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
     async with slot:
         d = tempfile.mkdtemp()
@@ -165,7 +182,11 @@ async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
             await asyncio.sleep(1.5)
             if pr.returncode is not None:
                 return [None] * len(obs)
-            return await asyncio.gather(*(_curl(base + i) for i in range(len(obs))))
+            lat = await asyncio.gather(*(_curl(base + i) for i in range(len(obs))))
+            sem = asyncio.Semaphore(8)
+            spd = await asyncio.gather(*((_speed(base + i, sem) if l is not None else asyncio.sleep(0, 0.0))
+                                         for i, l in enumerate(lat)))
+            return [(l, sp) if l is not None and sp >= MIN_MBPS else None for l, sp in zip(lat, spd)]
         finally:
             if pr.returncode is None:
                 pr.kill()
@@ -173,8 +194,8 @@ async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
             shutil.rmtree(d, ignore_errors=True)
 
 
-async def test_links(links: list[str], xray: str | None = None) -> list[float | None]:
-    """Return proxied request time (ms) per link, or None if it failed."""
+async def test_links(links: list[str], xray: str | None = None) -> list:
+    """Per link: (request ms, download Mbps) if it reached YouTube and was fast enough, else None."""
     xray = xray or os.environ.get("XRAY") or shutil.which("xray")
     if not xray:
         raise RuntimeError("xray binary not found (set XRAY)")
@@ -183,7 +204,7 @@ async def test_links(links: list[str], xray: str | None = None) -> list[float | 
     ok = await asyncio.gather(*((_valid(xray, o, vsem) if o else asyncio.sleep(0, False)) for o in obs))
     idx = [i for i, v in enumerate(ok) if v]
     print(f"[xray] {len(idx)}/{len(links)} configs parse in Xray")
-    res: list[float | None] = [None] * len(links)
+    res: list = [None] * len(links)
     slot = asyncio.Semaphore(PARALLEL_BATCHES)
     t0 = time.time()
     chunks = [idx[i:i + BATCH] for i in range(0, len(idx), BATCH)]
@@ -192,5 +213,5 @@ async def test_links(links: list[str], xray: str | None = None) -> list[float | 
     for ch, out in zip(chunks, outs):
         for j, r in zip(ch, out):
             res[j] = r
-    print(f"[xray] {sum(r is not None for r in res)} passed a real request in {time.time() - t0:.0f}s")
+    print(f"[xray] {sum(r is not None for r in res)} passed YouTube + speed test in {time.time() - t0:.0f}s")
     return res
