@@ -226,7 +226,7 @@ footer p{margin:6px 0}
     <div class="sec-h">
       <div>
         <h2>Plan maker</h2>
-        <p class="sub">Free. Pick your days, get your own link.</p>
+        <p class="sub">Free. Pick your days, get your own config.</p>
       </div>
     </div>
     <div class="plan glass">
@@ -246,16 +246,16 @@ footer p{margin:6px 0}
         <button class="btn btn-primary" type="button" id="getPlan">Get my free plan</button>
       </div>
       <div id="planOut" hidden style="margin-top:16px">
-        <div class="small" style="margin-bottom:6px;font-weight:650">Your plan link · ends <span id="planEnd"></span></div>
-        <div class="urlbox" id="planUrl"></div>
+        <div class="small" style="margin-bottom:6px;font-weight:650">Your config</div>
+        <div class="urlbox" id="planUrl" style="max-height:90px;overflow:auto;word-break:break-all"></div>
         <div class="row" style="margin-top:10px">
-          <button class="btn btn-primary" type="button" id="copyPlan">Copy plan link</button>
+          <button class="btn btn-primary" type="button" id="copyPlan">Copy config</button>
         </div>
-        <div class="qr" id="planQr" role="img" aria-label="QR code of your plan link" style="margin-top:14px"></div>
+        <div class="qr" id="planQr" role="img" aria-label="QR code of your config" style="margin-top:14px"></div>
       </div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
-        <span>Add the link in your app as a subscription. The days count down every time you update, and the link stops working when your plan ends. Data is unlimited because these are free shared servers.</span>
+        <span>Copy the config and paste it into your app, or scan the QR code. Data is unlimited because these are free shared servers. Tap again for a different server.</span>
       </div>
     </div>
   </section>
@@ -426,14 +426,14 @@ function chips(){const counts={all:ALL.length};ALL.forEach(c=>counts[c.protocol]
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.p;shown=12;chips();render()});
 
 fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
-  ALL=(d.configs||[]).slice().sort((a,b)=>a.latency_ms-b.latency_ms);
+  ALL=(d.configs||[]).filter(c=>c.latency_ms<=200).sort((a,b)=>a.latency_ms-b.latency_ms);
   const lats=ALL.map(c=>c.latency_ms).sort((a,b)=>a-b);
   $('#stCount').textContent=ALL.length;$('#stLat').textContent=lats.length?lats[Math.floor(lats.length/2)]+' ms':'—';
   $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} servers online · checked ${ago(d.updated_at)}`;
   chips();render();
 }).catch(()=>{$('#list').innerHTML='<div class="empty glass">Couldn\'t load the config list. The subscription link above still works.</div>';$('#heroStatus').textContent='Tested every hour'});
 
-/* ---------- plan maker (free: unlimited data, real expiry) ---------- */
+/* ---------- plan maker (free: one config, unlimited data) ---------- */
 const days=$('#days');
 $('#dayPresets').innerHTML=[7,14,30,90,180,365].map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="false">${d}d</button>`).join('');
 $('#dayPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;days.value=b.dataset.d;plan()});
@@ -445,14 +445,18 @@ function plan(){const n=+days.value;
   document.querySelectorAll('#dayPresets .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.d===n)));
   $('#planOut').hidden=true;fill(days)}
 days.oninput=plan;plan();
-$('#getPlan').onclick=()=>{const n=+days.value,t=new Date(),end=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+n));
-  const iso=end.toISOString().slice(0,10);
-  PLAN_URL=new URL('sub/plan/'+iso+'.txt',location.href).href;
+function b64dec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');t+='='.repeat((4-t.length%4)%4);return new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)))}
+function b64enc(t){let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function rename(link,name){
+  if(link.startsWith('vmess://')){const c=JSON.parse(b64dec(link.slice(8).split('#')[0]));c.ps=name;return 'vmess://'+b64enc(JSON.stringify(c))}
+  return link.split('#')[0]+'#'+encodeURIComponent(name)}
+$('#getPlan').onclick=()=>{if(!ALL.length){toast('Configs still loading');return}
+  const pool=ALL.slice(0,Math.min(10,ALL.length)),pick=pool[Math.floor(Math.random()*pool.length)];
+  PLAN_URL=rename(pick.link,`🔋♾️|📆 ${+days.value}d|Digital VPN`);
   $('#planUrl').textContent=PLAN_URL;
-  $('#planEnd').textContent=end.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
-  try{$('#planQr').innerHTML=QR.svg(PLAN_URL)}catch(e){$('#planQr').textContent='QR unavailable'}
+  try{$('#planQr').innerHTML=QR.svg(PLAN_URL)}catch(e){$('#planQr').textContent='QR too long — use Copy'}
   $('#planOut').hidden=false;$('#planOut').scrollIntoView({behavior:'smooth',block:'nearest'})};
-$('#copyPlan').onclick=async()=>toast(await copy(PLAN_URL)?'Plan link copied':'Copy failed — long-press the link');
+$('#copyPlan').onclick=async()=>toast(await copy(PLAN_URL)?'Config copied':'Copy failed — long-press it');
 </script>
 </body>
 </html>

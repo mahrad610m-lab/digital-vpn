@@ -43,6 +43,7 @@ PROTOCOLS = ("vless", "vmess", "trojan", "ss")
 TIMEOUT = 3.0            # seconds, per TCP connect and per TLS handshake
 CONCURRENCY = 250
 MAX_CANDIDATES = 5000    # cap on how many unique links get tested per run
+MAX_LATENCY_MS = 200     # only keep configs that answer within this
 KEEP = 100               # fastest working configs to publish
 MAX_CDN = 40             # at most this many Cloudflare-fronted configs (a TCP/TLS
                          # check to a CDN edge cannot prove the backend is alive)
@@ -52,10 +53,6 @@ CLOUDFLARE_NETS = [ipaddress.ip_network(n) for n in (
     "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
     "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22")]
 REMARK = "🆓 Free | Digital VPN"
-PLAN_KEEP = 30           # configs inside each personal plan subscription
-PLAN_MAX_DAYS = 365
-PLAN_GRACE_DAYS = 30     # expired plan links answer "Expired" this long, then vanish
-EXPIRED_LINK = "vless://00000000-0000-0000-0000-000000000000@127.0.0.1:1?security=none&type=tcp#"
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "sub"
@@ -263,7 +260,8 @@ async def main() -> int:
     sem = asyncio.Semaphore(CONCURRENCY)
     t0 = time.time()
     results = await asyncio.gather(*(probe(i, sem) for _, i in cands))
-    alive = [(r[0], link, info, is_cdn(r[1])) for (link, info), r in zip(cands, results) if r]
+    alive = [(r[0], link, info, is_cdn(r[1])) for (link, info), r in zip(cands, results)
+             if r and r[0] <= MAX_LATENCY_MS]
     print(f"[test] {len(alive)}/{len(cands)} reachable in {time.time() - t0:.0f}s")
 
     # one entry per host:port keeps the list diverse
@@ -304,41 +302,9 @@ async def main() -> int:
     (OUT / "configs.json").write_text(json.dumps(
         {"updated_at": now, "count": len(meta), "configs": meta},
         ensure_ascii=False, indent=1), encoding="utf-8")
-    write_plans(picked)
     print(f"[pick] {len(picked)} kept, {cdn} via Cloudflare edge")
     print(f"[done] wrote {len(meta)} configs to {OUT}")
     return 0
-
-
-def write_plans(picked: list) -> None:
-    """Free plans: one subscription file per expiry date (UTC), docs/sub/plan/YYYY-MM-DD.txt.
-
-    Data is unlimited (free servers can't count traffic). Validity is real: each
-    hourly run rewrites the remaining days, and once the date passes the file
-    holds only an "Expired" entry, then is deleted after PLAN_GRACE_DAYS.
-    Plain-text lists (every major client accepts them) so git stores tiny deltas.
-    """
-    import datetime as dt
-    pdir = OUT / "plan"
-    pdir.mkdir(parents=True, exist_ok=True)
-    today = dt.datetime.now(dt.timezone.utc).date()
-    top = picked[:PLAN_KEEP]
-    expired = EXPIRED_LINK + urllib.parse.quote("⛔ Expired | Digital VPN", safe="")
-    keep = set()
-    for k in range(-PLAN_GRACE_DAYS, PLAN_MAX_DAYS + 1):
-        day = today + dt.timedelta(days=k)
-        name = day.isoformat() + ".txt"
-        keep.add(name)
-        if k <= 0:
-            body = expired + "\n"
-        else:
-            body = "\n".join(with_remark(link, info, f"🔋♾️|📆 {k}d|Digital VPN #{n}")
-                             for n, (_, link, info) in enumerate(top, 1)) + "\n"
-        (pdir / name).write_text(body, encoding="utf-8")
-    for f in pdir.glob("*.txt"):
-        if f.name not in keep:
-            f.unlink()
-    print(f"[plans] {PLAN_MAX_DAYS} active plan files, {len(top)} configs each")
 
 
 if __name__ == "__main__":
