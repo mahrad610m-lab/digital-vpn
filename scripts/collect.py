@@ -26,23 +26,22 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # ---------------------------------------------------------------- settings ---
-SOURCES = [
-    "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
-    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-    "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub1.txt",
-    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/mix",
-    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
-    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+SOURCES = [  # collectors fed from Iranian Telegram channels / Iran-checked lists
+    "https://raw.githubusercontent.com/sakha1370/OpenRay/refs/heads/main/output_iran/iran_top100_checked.txt",
+    "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/iran.txt",
+    "https://raw.githubusercontent.com/Farid-Karimi/Config-Collector/main/mixed_iran.txt",
+    "https://raw.githubusercontent.com/Mohammadgb0078/IRV2ray/main/vless.txt",
+    "https://raw.githubusercontent.com/Mohammadgb0078/IRV2ray/main/vmess.txt",
 ]
 
-PROTOCOLS = ("vless", "vmess", "trojan", "ss")
+PROTOCOLS = ("vless", "vmess", "trojan")   # TLS/Reality only: plain SS and no-TLS rarely pass Iran's filter
 TIMEOUT = 3.0            # seconds, per TCP connect and per TLS handshake
 CONCURRENCY = 250
 MAX_CANDIDATES = 5000    # cap on how many unique links get tested per run
+REAL_TEST_MAX = 800      # fastest reachable configs sent to the Xray test
 MAX_LATENCY_MS = 200     # only keep configs that answer within this
 KEEP = 100               # fastest working configs to publish
 MAX_CDN = 40             # at most this many Cloudflare-fronted configs (a TCP/TLS
@@ -249,6 +248,8 @@ async def main() -> int:
             continue
         if bad_host(info["host"]) or not (0 < info["port"] < 65536):
             continue
+        if not info["tls"]:
+            continue
         if info["key"] in seen:
             continue
         seen.add(info["key"])
@@ -264,8 +265,15 @@ async def main() -> int:
              if r and r[0] <= MAX_LATENCY_MS]
     print(f"[test] {len(alive)}/{len(cands)} reachable in {time.time() - t0:.0f}s")
 
-    # one entry per host:port keeps the list diverse
+    # real traffic test through Xray core
     alive.sort(key=lambda x: x[0])
+    alive = alive[:REAL_TEST_MAX]
+    from xraytest import test_links
+    real = await test_links([l for _, l, _, _ in alive])
+    alive = [a for a, r in zip(alive, real) if r is not None]
+    print(f"[real] {len(alive)} configs carried real traffic")
+
+    # one entry per host:port keeps the list diverse
     picked, endpoints, cdn = [], set(), 0
     for lat, link, info, on_cdn in alive:
         ep = (info["host"].lower(), info["port"])

@@ -23,7 +23,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Collect and test configs
+      - name: Install Xray core
+        run: |
+          curl -sL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          mkdir -p "$RUNNER_TEMP/xray" && unzip -oq xray.zip -d "$RUNNER_TEMP/xray" && rm xray.zip
+          echo "XRAY=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xray/xray" version | head -1
+
+      - name: Collect and test configs (real traffic through Xray)
         run: python scripts/collect.py
 
       - name: Commit changes

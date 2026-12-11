@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Real traffic test: route an HTTPS request through each config with Xray core.
+
+A config passes only if a request to TEST_URL through it returns 204, which
+proves the server is alive and the config's keys/UUID/transport are correct.
+(It cannot prove the server is reachable from inside Iran.)
+"""
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import os
+import shutil
+import tempfile
+import time
+import urllib.parse
+from pathlib import Path
+
+TEST_URL = "https://www.gstatic.com/generate_204"
+REQ_TIMEOUT = 10          # seconds per proxied request
+BATCH = 40                # outbounds per Xray process
+PARALLEL_BATCHES = 4
+BASE_PORT = 21000
+
+
+def _b64(s: str) -> bytes:
+    s = s.strip().replace("-", "+").replace("_", "/")
+    return base64.b64decode(s + "=" * (-len(s) % 4))
+
+
+def _alpn(v):
+    return [a for a in str(v).split(",") if a] if v else None
+
+
+def _stream(net, sec, q, host_hdr, path, sni):
+    net = (net or "tcp").lower()
+    if net in ("splithttp",):
+        net = "xhttp"
+    if net == "h2":
+        net = "http"
+    st = {"network": net}
+    if net == "ws":
+        ws = {"path": path or "/"}
+        if host_hdr:
+            ws["host"] = host_hdr
+        st["wsSettings"] = ws
+    elif net == "grpc":
+        st["grpcSettings"] = {"serviceName": q.get("serviceName", path or ""),
+                              "multiMode": q.get("mode") == "multi"}
+    elif net == "httpupgrade":
+        st["httpupgradeSettings"] = {"path": path or "/", "host": host_hdr or ""}
+    elif net == "xhttp":
+        x = {"path": path or "/", "mode": q.get("mode", "auto")}
+        if host_hdr:
+            x["host"] = host_hdr
+        st["xhttpSettings"] = x
+    elif net == "http":
+        st["httpSettings"] = {"path": path or "/", "host": [host_hdr] if host_hdr else []}
+    elif net == "tcp" and q.get("headerType") == "http":
+        st["tcpSettings"] = {"header": {"type": "http", "request": {
+            "path": [path or "/"], "headers": {"Host": [host_hdr]} if host_hdr else {}}}}
+    sec = (sec or "none").lower()
+    if sec == "tls":
+        t = {"serverName": sni or "", "allowInsecure": True}
+        if q.get("fp"):
+            t["fingerprint"] = q["fp"]
+        if _alpn(q.get("alpn")):
+            t["alpn"] = _alpn(q["alpn"])
+        st["security"] = "tls"
+        st["tlsSettings"] = t
+    elif sec == "reality":
+        st["security"] = "reality"
+        st["realitySettings"] = {"serverName": sni or "", "fingerprint": q.get("fp") or "chrome",
+                                 "publicKey": q.get("pbk", ""), "shortId": q.get("sid", ""),
+                                 "spiderX": q.get("spx", "")}
+    return st
+
+
+def outbound(link: str, tag: str) -> dict | None:
+    """Convert a share link to an Xray outbound. None if unsupported."""
+    scheme = link.split("://", 1)[0].lower()
+    try:
+        if scheme == "vmess":
+            c = json.loads(_b64(link[8:].split("#", 1)[0]).decode("utf-8", "ignore"))
+            q = {"fp": c.get("fp", ""), "alpn": c.get("alpn", ""), "headerType": c.get("type", ""),
+                 "serviceName": c.get("path", ""), "mode": c.get("mode", "")}
+            sec = "tls" if str(c.get("tls", "")).lower() == "tls" else "none"
+            st = _stream(c.get("net"), sec, q, c.get("host", ""), c.get("path", ""),
+                         c.get("sni") or c.get("host") or "")
+            return {"tag": tag, "protocol": "vmess", "streamSettings": st, "settings": {"vnext": [{
+                "address": c["add"], "port": int(c["port"]), "users": [{
+                    "id": c["id"], "alterId": int(c.get("aid", 0) or 0),
+                    "security": c.get("scy") or "auto"}]}]}}
+        if scheme in ("vless", "trojan"):
+            u = urllib.parse.urlsplit(link.split("#", 1)[0])
+            q = dict(urllib.parse.parse_qsl(u.query))
+            user = urllib.parse.unquote(u.username or "")
+            sec = q.get("security", "tls" if scheme == "trojan" else "none")
+            sni = q.get("sni") or q.get("peer") or ""
+            st = _stream(q.get("type"), sec, q, q.get("host", ""),
+                         urllib.parse.unquote(q.get("path", "")), sni)
+            if scheme == "vless":
+                usr = {"id": user, "encryption": q.get("encryption", "none") or "none"}
+                if q.get("flow"):
+                    usr["flow"] = q["flow"]
+                s = {"vnext": [{"address": u.hostname, "port": u.port, "users": [usr]}]}
+            else:
+                s = {"servers": [{"address": u.hostname, "port": u.port, "password": user}]}
+            return {"tag": tag, "protocol": scheme, "settings": s, "streamSettings": st}
+    except Exception:
+        return None
+    return None
+
+
+def _config(obs: list[dict], base: int) -> dict:
+    inb, rules = [], []
+    for i, ob in enumerate(obs):
+        it = f"in{i}"
+        inb.append({"tag": it, "listen": "127.0.0.1", "port": base + i, "protocol": "socks",
+                    "settings": {"udp": False}})
+        rules.append({"type": "field", "inboundTag": [it], "outboundTag": ob["tag"]})
+    return {"log": {"loglevel": "none"}, "inbounds": inb, "outbounds": obs,
+            "routing": {"rules": rules}}
+
+
+async def _valid(xray: str, ob: dict, sem) -> bool:
+    async with sem:
+        d = tempfile.mkdtemp()
+        p = Path(d) / "c.json"
+        p.write_text(json.dumps(_config([ob], 1)))
+        try:
+            pr = await asyncio.create_subprocess_exec(xray, "run", "-test", "-c", str(p),
+                                                      stdout=asyncio.subprocess.DEVNULL,
+                                                      stderr=asyncio.subprocess.DEVNULL)
+            return await asyncio.wait_for(pr.wait(), 20) == 0
+        except Exception:
+            return False
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+async def _curl(port: int) -> float | None:
+    pr = await asyncio.create_subprocess_exec(
+        "curl", "-s", "-o", "/dev/null", "-w", "%{http_code} %{time_total}",
+        "-m", str(REQ_TIMEOUT), "--socks5-hostname", f"127.0.0.1:{port}", TEST_URL,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    out, _ = await pr.communicate()
+    try:
+        code, t = out.decode().split()
+        return float(t) * 1000 if code == "204" else None
+    except Exception:
+        return None
+
+
+async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
+    async with slot:
+        d = tempfile.mkdtemp()
+        p = Path(d) / "c.json"
+        p.write_text(json.dumps(_config(obs, base)))
+        pr = await asyncio.create_subprocess_exec(xray, "run", "-c", str(p),
+                                                  stdout=asyncio.subprocess.DEVNULL,
+                                                  stderr=asyncio.subprocess.DEVNULL)
+        try:
+            await asyncio.sleep(1.5)
+            if pr.returncode is not None:
+                return [None] * len(obs)
+            return await asyncio.gather(*(_curl(base + i) for i in range(len(obs))))
+        finally:
+            if pr.returncode is None:
+                pr.kill()
+                await pr.wait()
+            shutil.rmtree(d, ignore_errors=True)
+
+
+async def test_links(links: list[str], xray: str | None = None) -> list[float | None]:
+    """Return proxied request time (ms) per link, or None if it failed."""
+    xray = xray or os.environ.get("XRAY") or shutil.which("xray")
+    if not xray:
+        raise RuntimeError("xray binary not found (set XRAY)")
+    obs = [outbound(l, f"o{i}") for i, l in enumerate(links)]
+    vsem = asyncio.Semaphore(16)
+    ok = await asyncio.gather(*((_valid(xray, o, vsem) if o else asyncio.sleep(0, False)) for o in obs))
+    idx = [i for i, v in enumerate(ok) if v]
+    print(f"[xray] {len(idx)}/{len(links)} configs parse in Xray")
+    res: list[float | None] = [None] * len(links)
+    slot = asyncio.Semaphore(PARALLEL_BATCHES)
+    t0 = time.time()
+    chunks = [idx[i:i + BATCH] for i in range(0, len(idx), BATCH)]
+    outs = await asyncio.gather(*(_batch(xray, [obs[j] for j in ch], BASE_PORT + k * 100, slot)
+                                  for k, ch in enumerate(chunks)))
+    for ch, out in zip(chunks, outs):
+        for j, r in zip(ch, out):
+            res[j] = r
+    print(f"[xray] {sum(r is not None for r in res)} passed a real request in {time.time() - t0:.0f}s")
+    return res
