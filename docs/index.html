@@ -169,7 +169,7 @@ footer p{margin:6px 0}
       </a>
       <nav>
         <a class="nl" href="#free">Free configs</a>
-        <a class="nl" href="#plans">Plans</a>
+        <a class="nl" href="#plans">Plan maker</a>
         <a class="nl" href="#howto">How to</a>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Theme"></button>
       </nav>
@@ -225,16 +225,14 @@ footer p{margin:6px 0}
   <section id="plans">
     <div class="sec-h">
       <div>
-        <h2>Plans — coming soon</h2>
-        <p class="sub">Build your own plan: choose data and days.</p>
+        <h2>Plan maker</h2>
+        <p class="sub">Free. Pick your days, get your own link.</p>
       </div>
     </div>
     <div class="plan glass">
-      <span class="soon">Coming soon</span>
+      <span class="soon">Free</span>
       <div class="field" style="margin-top:34px">
-        <label for="gb">Data <output id="gbOut">200GB</output></label>
-        <input type="range" id="gb" min="0" max="9" step="1" value="9" aria-describedby="gbTicks">
-        <div class="ticks" id="gbTicks"><span>100MB</span><span>200GB</span></div>
+        <label>Data <output>♾️ Unlimited</output></label>
       </div>
       <div class="field">
         <label for="days">Validity <output id="daysOut">7 days</output></label>
@@ -242,14 +240,22 @@ footer p{margin:6px 0}
         <div class="ticks"><span>7d</span><span>180d</span><span>365d</span></div>
         <div class="presets" id="dayPresets"></div>
       </div>
-      <div class="small" style="font-weight:650;margin-bottom:6px">Your config name will look like</div>
-      <div class="preview" id="preview">🔋200GB |📆 7d | Digital VPN</div>
+      <div class="small" style="font-weight:650;margin-bottom:6px">Your config names will look like</div>
+      <div class="preview" id="preview">🔋♾️|📆 7d|Digital VPN</div>
       <div class="row" style="margin-top:14px">
-        <button class="btn btn-primary" type="button" disabled aria-disabled="true">Get this plan — coming soon</button>
+        <button class="btn btn-primary" type="button" id="getPlan">Get my free plan</button>
+      </div>
+      <div id="planOut" hidden style="margin-top:16px">
+        <div class="small" style="margin-bottom:6px;font-weight:650">Your plan link · ends <span id="planEnd"></span></div>
+        <div class="urlbox" id="planUrl"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-primary" type="button" id="copyPlan">Copy plan link</button>
+        </div>
+        <div class="qr" id="planQr" role="img" aria-label="QR code of your plan link" style="margin-top:14px"></div>
       </div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
-        <span>Paid plans with a fixed data limit and expiry are coming soon, once our own server is ready. Nothing can be bought yet. The free configs above stay free.</span>
+        <span>Add the link in your app as a subscription. The days count down every time you update, and the link stops working when your plan ends. Data is unlimited because these are free shared servers.</span>
       </div>
     </div>
   </section>
@@ -427,19 +433,26 @@ fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.sta
   chips();render();
 }).catch(()=>{$('#list').innerHTML='<div class="empty glass">Couldn\'t load the config list. The subscription link above still works.</div>';$('#heroStatus').textContent='Tested every hour'});
 
-/* ---------- plan builder (preview only) ---------- */
-const STEPS=[0.1,0.5,1,5,10,20,50,100,150,200];   // GB
-const fmtData=gb=>gb<1?Math.round(gb*1000)+'MB':gb+'GB';
-const gb=$('#gb'),days=$('#days');
+/* ---------- plan maker (free: unlimited data, real expiry) ---------- */
+const days=$('#days');
 $('#dayPresets').innerHTML=[7,14,30,90,180,365].map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="false">${d}d</button>`).join('');
 $('#dayPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;days.value=b.dataset.d;plan()});
 const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
-function plan(){const d=fmtData(STEPS[+gb.value]),n=+days.value;
-  $('#gbOut').textContent=d;$('#daysOut').textContent=n+(n===1?' day':' days');
-  $('#preview').textContent=`🔋${d} |📆 ${n}d | Digital VPN`;
+let PLAN_URL='';
+function plan(){const n=+days.value;
+  $('#daysOut').textContent=n+(n===1?' day':' days');
+  $('#preview').textContent=`🔋♾️|📆 ${n}d|Digital VPN`;
   document.querySelectorAll('#dayPresets .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.d===n)));
-  fill(gb);fill(days)}
-gb.oninput=plan;days.oninput=plan;plan();
+  $('#planOut').hidden=true;fill(days)}
+days.oninput=plan;plan();
+$('#getPlan').onclick=()=>{const n=+days.value,t=new Date(),end=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+n));
+  const iso=end.toISOString().slice(0,10);
+  PLAN_URL=new URL('sub/plan/'+iso+'.txt',location.href).href;
+  $('#planUrl').textContent=PLAN_URL;
+  $('#planEnd').textContent=end.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  try{$('#planQr').innerHTML=QR.svg(PLAN_URL)}catch(e){$('#planQr').textContent='QR unavailable'}
+  $('#planOut').hidden=false;$('#planOut').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#copyPlan').onclick=async()=>toast(await copy(PLAN_URL)?'Plan link copied':'Copy failed — long-press the link');
 </script>
 </body>
 </html>
