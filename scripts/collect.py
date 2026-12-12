@@ -97,12 +97,12 @@ WHITE_SNI = ("apple.com", "icloud.com", "microsoft.com", "bing.com", "live.com",
 PROTOCOLS = ("vless", "vmess", "trojan")
 TIMEOUT = 3.0
 CONCURRENCY = 400
-REAL_TEST_MAX = int(os.environ.get("DV_TEST_MAX", 1400))    # candidates sent to the Xray test (pass 1)
+REAL_TEST_MAX = int(os.environ.get("DV_TEST_MAX", 3000))    # candidates sent to the Xray test (pass 1)
 PASS2_DELAY = int(os.environ.get("DV_PASS2_DELAY", 60))        # seconds between pass 1 and pass 2
 SORT_LATENCY_MS = 200    # US latency is only a sort aid now, never a filter
 KEEP = 160               # configs to publish
 PER_COUNTRY_MAX = 14     # keeps the list diverse
-MAX_PER_TEST_COUNTRY = 160   # pass-1 slots per guessed country
+MAX_PER_TEST_COUNTRY = 400   # pass-1 slots per guessed country
 REMARK = "🆓 Free | Digital VPN"
 CLOUDFLARE_NETS = [ipaddress.ip_network(n) for n in (
     "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
