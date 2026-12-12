@@ -3,6 +3,7 @@ name: Update free configs
 on:
   schedule:
     - cron: "17 * * * *"   # every hour (minute 17 avoids the top-of-hour rush)
+    - cron: "47 * * * *"   # backup: GitHub sometimes drops scheduled runs; skipped if the list is fresh
   workflow_dispatch:
 
 permissions:
@@ -15,25 +16,36 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
+      - name: Skip if the list is already fresh (backup run only)
+        id: fresh
+        run: |
+          age=$(python3 -c "import json,time,calendar;d=json.load(open('docs/sub/configs.json'));print(int(time.time()-calendar.timegm(time.strptime(d['updated_at'],'%Y-%m-%dT%H:%M:%SZ'))))" 2>/dev/null || echo 99999)
+          echo "list age: ${age}s"
+          if [ "${{ github.event.schedule }}" = "47 * * * *" ] && [ "$age" -lt 2700 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != '1'
         with:
           python-version: "3.12"
 
       - name: Install Xray core
+        if: steps.fresh.outputs.skip != '1'
         run: |
           curl -sL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
           mkdir -p "$RUNNER_TEMP/xray" && unzip -oq xray.zip -d "$RUNNER_TEMP/xray" && rm xray.zip
           echo "XRAY=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/xray/xray" version | head -1
 
-      - name: Collect and test configs (real traffic through Xray)
+      - name: Collect and test configs (Iran-friendly only, real traffic through Xray, twice)
+        if: steps.fresh.outputs.skip != '1'
         run: python scripts/collect.py
 
       - name: Commit changes
+        if: steps.fresh.outputs.skip != '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

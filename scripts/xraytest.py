@@ -27,9 +27,11 @@ SOCIAL_URLS = [  # every one must answer through the config
     "https://www.instagram.com/",
 ]
 SOCIAL_TIMEOUT = 10
+TRACE_URLS = ["https://www.cloudflare.com/cdn-cgi/trace", "http://ip-api.com/line/?fields=countryCode"]
 REQ_TIMEOUT = 10          # seconds per proxied request
 BATCH = 40                # outbounds per Xray process
-PARALLEL_BATCHES = 4
+PARALLEL_BATCHES = 8
+INNER = 20                # parallel speed/social checks per Xray process
 BASE_PORT = 21000
 
 
@@ -71,7 +73,8 @@ def _stream(net, sec, q, host_hdr, path, sni):
             "path": [path or "/"], "headers": {"Host": [host_hdr]} if host_hdr else {}}}}
     sec = (sec or "none").lower()
     if sec == "tls":
-        t = {"serverName": sni or "", "allowInsecure": True}
+        # test exactly what the phone will do: skip certificate checks only if the link says so
+        t = {"serverName": sni or "", "allowInsecure": bool(q.get("_insecure"))}
         if q.get("fp"):
             t["fingerprint"] = q["fp"]
         if _alpn(q.get("alpn")):
@@ -93,7 +96,8 @@ def outbound(link: str, tag: str) -> dict | None:
         if scheme == "vmess":
             c = json.loads(_b64(link[8:].split("#", 1)[0]).decode("utf-8", "ignore"))
             q = {"fp": c.get("fp", ""), "alpn": c.get("alpn", ""), "headerType": c.get("type", ""),
-                 "serviceName": c.get("path", ""), "mode": c.get("mode", "")}
+                 "serviceName": c.get("path", ""), "mode": c.get("mode", ""),
+                 "_insecure": str(c.get("allowInsecure", c.get("skip-cert-verify", ""))).lower() in ("1", "true")}
             sec = "tls" if str(c.get("tls", "")).lower() == "tls" else "none"
             st = _stream(c.get("net"), sec, q, c.get("host", ""), c.get("path", ""),
                          c.get("sni") or c.get("host") or "")
@@ -104,6 +108,7 @@ def outbound(link: str, tag: str) -> dict | None:
         if scheme in ("vless", "trojan"):
             u = urllib.parse.urlsplit(link.split("#", 1)[0])
             q = dict(urllib.parse.parse_qsl(u.query))
+            q["_insecure"] = q.get("allowInsecure", q.get("insecure", "0")) in ("1", "true")
             user = urllib.parse.unquote(u.username or "")
             sec = q.get("security", "tls" if scheme == "trojan" else "none")
             sni = q.get("sni") or q.get("peer") or ""
@@ -189,6 +194,24 @@ async def _social(port: int, sem) -> bool:
         return all(await asyncio.gather(*(one(u) for u in SOCIAL_URLS)))
 
 
+async def _trace(port: int, sem) -> str:
+    """Country the traffic exits from, as the internet sees it."""
+    async with sem:
+        for url in TRACE_URLS:
+            pr = await asyncio.create_subprocess_exec(
+                "curl", "-s", "-m", "8", "--socks5-hostname", f"127.0.0.1:{port}", url,
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+            out, _ = await pr.communicate()
+            t = out.decode("utf-8", "ignore")
+            for line in t.splitlines():
+                line = line.strip()
+                if line.startswith("loc="):
+                    return line[4:].upper()
+                if len(line) == 2 and line.isalpha():
+                    return line.upper()
+        return ""
+
+
 async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
     async with slot:
         d = tempfile.mkdtemp()
@@ -202,13 +225,15 @@ async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
             if pr.returncode is not None:
                 return [None] * len(obs)
             lat = await asyncio.gather(*(_curl(base + i) for i in range(len(obs))))
-            sem = asyncio.Semaphore(8)
+            sem = asyncio.Semaphore(INNER)
             spd = await asyncio.gather(*((_speed(base + i, sem) if l is not None else asyncio.sleep(0, 0.0))
                                          for i, l in enumerate(lat)))
             ok = [l is not None and sp >= MIN_MBPS for l, sp in zip(lat, spd)]
             soc = await asyncio.gather(*((_social(base + i, sem) if o else asyncio.sleep(0, False))
                                          for i, o in enumerate(ok)))
-            return [(l, sp) if o and so else None for l, sp, o, so in zip(lat, spd, ok, soc)]
+            cc = await asyncio.gather(*((_trace(base + i, sem) if o and so else asyncio.sleep(0, ""))
+                                        for i, (o, so) in enumerate(zip(ok, soc))))
+            return [(l, sp, c) if o and so else None for l, sp, o, so, c in zip(lat, spd, ok, soc, cc)]
         finally:
             if pr.returncode is None:
                 pr.kill()
@@ -217,7 +242,7 @@ async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
 
 
 async def test_links(links: list[str], xray: str | None = None) -> list:
-    """Per link: (request ms, download Mbps) if it reached YouTube and was fast enough, else None."""
+    """Per link: (request ms, download Mbps, exit country) if it reached YouTube and was fast enough, else None."""
     xray = xray or os.environ.get("XRAY") or shutil.which("xray")
     if not xray:
         raise RuntimeError("xray binary not found (set XRAY)")

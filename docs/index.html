@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digital VPN — Free V2Ray configs, tested every hour</title>
-<meta name="description" content="Free V2Ray configs (VLESS, VMess, Trojan, Shadowsocks), re-tested every hour. One subscription link for v2rayNG, Streisand, V2Box and Hiddify.">
+<meta name="description" content="Free V2Ray configs (VLESS, VMess, Trojan), re-tested every hour. Picked for Iran and mobile data. One subscription link for v2rayNG, Streisand, V2Box and Hiddify.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eaf7ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07130c" media="(prefers-color-scheme: dark)">
@@ -16,20 +16,20 @@
   --bg:#eaf6ee; --bg-2:#f6fbf7; --ink:#0d1f14; --muted:#4b6354; --line:rgba(13,60,30,.12);
   --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.78); --glass-border:rgba(255,255,255,.75);
   --shadow:0 10px 30px -12px rgba(16,80,40,.25); --blob1:#86efac; --blob2:#a7f3d0; --blob3:#bbf7d0;
-  --radius:22px; --code:#f1f8f3;
+  --radius:22px; --code:#f1f8f3; --accent-deep:#0f7a36;
 }
 :root[data-theme="dark"]{
   --accent:#22c55e; --accent-2:#4ade80; --accent-ink:#04140a; --accent-soft:rgba(74,222,128,.14);
   --bg:#06110a; --bg-2:#0a1a10; --ink:#e6f4ea; --muted:#94b19f; --line:rgba(160,255,190,.12);
   --glass:rgba(20,40,28,.45); --glass-strong:rgba(22,44,31,.72); --glass-border:rgba(140,255,180,.14);
-  --shadow:0 14px 40px -16px rgba(0,0,0,.7); --blob1:#14532d; --blob2:#166534; --blob3:#065f46; --code:#0b1d12;
+  --shadow:0 14px 40px -16px rgba(0,0,0,.7); --accent-deep:#11652f; --blob1:#14532d; --blob2:#166534; --blob3:#065f46; --code:#0b1d12;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --accent:#22c55e; --accent-2:#4ade80; --accent-ink:#04140a; --accent-soft:rgba(74,222,128,.14);
     --bg:#06110a; --bg-2:#0a1a10; --ink:#e6f4ea; --muted:#94b19f; --line:rgba(160,255,190,.12);
     --glass:rgba(20,40,28,.45); --glass-strong:rgba(22,44,31,.72); --glass-border:rgba(140,255,180,.14);
-    --shadow:0 14px 40px -16px rgba(0,0,0,.7); --blob1:#14532d; --blob2:#166534; --blob3:#065f46; --code:#0b1d12;
+    --shadow:0 14px 40px -16px rgba(0,0,0,.7); --accent-deep:#11652f; --blob1:#14532d; --blob2:#166534; --blob3:#065f46; --code:#0b1d12;
   }
 }
 *{box-sizing:border-box}
@@ -150,7 +150,50 @@ footer p{margin:6px 0}
   background:var(--glass-strong);color:var(--ink);border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:.25s ease;z-index:50}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 3D layer ---------- */
+.blobs{position:fixed}
+.blobs i{will-change:transform}
+main{perspective:1400px}
+.glass{transform-style:preserve-3d}
+.lift{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;
+  box-shadow:var(--shadow),0 1px 0 rgba(255,255,255,.6) inset,0 -2px 0 rgba(0,0,0,.05) inset}
+.lift.tilting{transition:transform .08s linear}
+@media (hover:hover) and (pointer:fine){.lift:hover{box-shadow:0 30px 50px -24px rgba(16,80,40,.45),0 1px 0 rgba(255,255,255,.6) inset}}
+.btn-primary{box-shadow:0 5px 0 var(--accent-deep),0 14px 26px -12px var(--accent);transform:translateY(-2px)}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-deep),0 6px 12px -8px var(--accent)}
+.btn-ghost,.btn:not(.btn-primary){box-shadow:0 4px 0 var(--line),0 10px 20px -14px rgba(0,0,0,.35);transform:translateY(-1px)}
+.btn-ghost:active,.btn:not(.btn-primary):active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.chip{box-shadow:0 3px 0 var(--line),0 8px 14px -12px rgba(0,0,0,.4);transform:translateY(-1px);transition:transform .12s,box-shadow .12s}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.chip[aria-pressed="true"]{box-shadow:0 3px 0 var(--accent-deep),0 10px 18px -10px var(--accent)}
+.copy{box-shadow:0 3px 0 var(--line);transform:translateY(-1px)}
+.copy:active{transform:translateY(2px);box-shadow:none}
+.stat{transform:translateZ(0)}
+.stat b{transform:translateZ(30px)}
+.stage3d{height:170px;display:grid;place-items:center;perspective:700px;margin:6px 0 4px}
+.orb{position:relative;width:120px;height:120px;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent-2);opacity:.55;box-shadow:0 0 18px -4px var(--accent-2)}
+.orb .ring:nth-child(1){transform:rotateY(0deg)}
+.orb .ring:nth-child(2){transform:rotateY(60deg)}
+.orb .ring:nth-child(3){transform:rotateY(120deg)}
+.orb .ring:nth-child(4){transform:rotateX(90deg);border-style:dashed;opacity:.4}
+.orb .core{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:18px;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));display:grid;place-items:center;
+  box-shadow:0 18px 30px -10px var(--accent),0 2px 0 rgba(255,255,255,.4) inset;animation:counter 14s linear infinite}
+.orb .core svg{width:36px;height:36px}
+.orb .sat{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 14px var(--accent-2)}
+.orb .sat.b{top:auto;bottom:-6px;transform:translateZ(40px)}
+@keyframes spin{from{transform:rotateX(-14deg) rotateY(0)}to{transform:rotateX(-14deg) rotateY(360deg)}}
+@keyframes counter{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
+.shadow3d{width:120px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);margin:-6px auto 0}
+.badge{font-size:12px;font-weight:650;padding:3px 7px;border-radius:7px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tips{padding:16px;margin-top:10px}
+.tips h3{margin:0 0 6px;font-size:17px}
+.tips ul{margin:6px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.tips li{margin:4px 0}
+.tips code{font:12px ui-monospace,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:6px;border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lift{transform:none!important}}
 </style>
 <script>
 /* apply saved theme before paint (default: follow system) */
@@ -179,9 +222,12 @@ footer p{margin:6px 0}
 
 <main id="top" class="wrap">
   <section class="hero">
+    <div class="stage3d" aria-hidden="true"><div class="orb" id="orb"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="sat"></i><i class="sat b"></i>
+      <span class="core"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l7.5 2.8v5.6c0 5-3.2 8.9-7.5 10.6-4.3-1.7-7.5-5.6-7.5-10.6V5.3z" fill="#fff"/><path d="M8.5 12l2.4 2.4 4.6-4.8" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+    <div class="shadow3d" aria-hidden="true"></div>
     <span class="pill"><span class="dot"></span><span id="heroStatus">Checking servers…</span></span>
     <h1>Free V2Ray configs, <em>tested every hour</em></h1>
-    <p class="lead">VLESS, VMess, Trojan and Shadowsocks servers from public lists, re-checked every hour. Only the ones that answer make it here.</p>
+    <p class="lead">Picked for Iran and mobile data: Cloudflare-fronted and Reality servers on port 443, ranked by what was reached from inside Iran. Each one passes a real-traffic test twice, every hour.</p>
     <div class="cta">
       <button class="btn btn-primary" type="button" data-copy-sub>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
@@ -190,9 +236,9 @@ footer p{margin:6px 0}
       <a class="btn btn-ghost" href="#free">Browse configs</a>
     </div>
     <div class="stats">
-      <div class="stat glass"><b id="stCount">—</b><span>working now</span></div>
-      <div class="stat glass"><b id="stLat">—</b><span>median ping</span></div>
-      <div class="stat glass"><b id="stAge">—</b><span>last check</span></div>
+      <div class="stat glass lift"><b id="stCount">—</b><span>working now</span></div>
+      <div class="stat glass lift"><b id="stLat">—</b><span>countries</span></div>
+      <div class="stat glass lift"><b id="stAge">—</b><span>last check</span></div>
     </div>
   </section>
 
@@ -204,7 +250,7 @@ footer p{margin:6px 0}
       </div>
     </div>
 
-    <div class="subcard glass">
+    <div class="subcard glass lift">
       <div>
         <div class="small" style="margin-bottom:6px;font-weight:650">Subscription link</div>
         <div class="urlbox" id="subUrl">…</div>
@@ -226,14 +272,15 @@ footer p{margin:6px 0}
     <div class="sec-h">
       <div>
         <h2>Plan maker</h2>
-        <p class="sub">Free. Pick a country and your days, get your own config. Every server is tested for YouTube, Instagram, TikTok and WhatsApp.</p>
+        <p class="sub">Free. Pick a country and your days, get your own config. Every server passed YouTube, Instagram, TikTok and WhatsApp twice.</p>
       </div>
     </div>
-    <div class="plan glass">
+    <div class="plan glass lift">
       <span class="soon">Free</span>
       <div class="field" style="margin-top:34px">
         <label>1. Location <output id="ccOut">—</output></label>
         <div class="presets" id="ccPresets"></div>
+        <div class="small" id="irNote" style="margin-top:8px" hidden></div>
       </div>
       <div class="field">
         <label>Data <output>♾️ Unlimited</output></label>
@@ -273,7 +320,7 @@ footer p{margin:6px 0}
       </div>
     </div>
     <div class="apps">
-      <div class="app glass">
+      <div class="app glass lift">
         <div class="plat">iPhone · iPad</div>
         <h3>Streisand</h3>
         <ol>
@@ -283,7 +330,7 @@ footer p{margin:6px 0}
         </ol>
         <a href="https://apps.apple.com/app/streisand/id6450534064" rel="noopener noreferrer" target="_blank">App Store ↗</a>
       </div>
-      <div class="app glass">
+      <div class="app glass lift">
         <div class="plat">iPhone · iPad</div>
         <h3>V2Box</h3>
         <ol>
@@ -293,7 +340,7 @@ footer p{margin:6px 0}
         </ol>
         <a href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" rel="noopener noreferrer" target="_blank">App Store ↗</a>
       </div>
-      <div class="app glass">
+      <div class="app glass lift">
         <div class="plat">Android</div>
         <h3>v2rayNG</h3>
         <ol>
@@ -303,7 +350,7 @@ footer p{margin:6px 0}
         </ol>
         <a href="https://github.com/2dust/v2rayNG/releases" rel="noopener noreferrer" target="_blank">Download ↗</a>
       </div>
-      <div class="app glass">
+      <div class="app glass lift">
         <div class="plat">iOS · Android · Windows · macOS · Linux</div>
         <h3>Hiddify</h3>
         <ol>
@@ -313,6 +360,16 @@ footer p{margin:6px 0}
         </ol>
         <a href="https://github.com/hiddify/hiddify-app/releases" rel="noopener noreferrer" target="_blank">Download ↗</a>
       </div>
+    </div>
+    <div class="tips glass lift">
+      <h3>On 4G (MCI, Irancell, Rightel) and it times out?</h3>
+      <ul>
+        <li>Update the subscription first. Servers are re-tested every hour and dead ones are removed.</li>
+        <li>Configs marked <b>CDN</b> already dial a Cloudflare IP that Iranian mobile networks currently let through (<code>188.114.97.6</code>). If one still fails, edit its address to <code>188.114.97.1</code>, <code>.3</code>, <code>.5</code> or <code>.8</code> and change nothing else.</li>
+        <li>Connects but nothing loads on MCI or Irancell? In v2rayNG or v2rayN, set <b>echConfigList</b> on a CDN config to <code>cloudflare-ech.com+udp://1.1.1.1</code> and turn Fragment off.</li>
+        <li><b>Reality</b> configs timing out? Try TLS Fragment on (Hiddify: TLS tricks → Fragment, length <code>10-30</code>, interval <code>10-20</code>).</li>
+        <li>Each operator filters differently, so a config can work on Wi-Fi and not on 4G (or the reverse). Try a few.</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -388,6 +445,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>0x1F1E6+c.charCodeAt(0)-65)):'🌐';
 const PNAME={vless:'VLESS',vmess:'VMess',trojan:'Trojan',ss:'Shadowsocks'};
 let regionName=null;try{regionName=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
+const CNAME={US:'United States',GB:'United Kingdom',HK:'Hong Kong',IR:'Iran',KR:'South Korea',RU:'Russia',TW:'Taiwan',TR:'Turkey',MO:'Macao',AE:'United Arab Emirates',CZ:'Czechia',MD:'Moldova',VN:'Vietnam'};
+const cname=cc=>cc?(CNAME[cc]||regionName?.of(cc)||cc):'Unknown';
+const KIND={cdn:'CDN',reality:'Reality',tls443:'TLS 443',ir:'Iran server'};
 
 /* ---------- theme ---------- */
 const root=document.documentElement,themeBtn=$('#themeBtn'),mq=matchMedia('(prefers-color-scheme: dark)');
@@ -414,16 +474,16 @@ function ago(iso){const s=(Date.now()-Date.parse(iso))/1000;if(!isFinite(s))retu
 function render(){
   const rows=ALL.filter(c=>filter==='all'||c.protocol===filter),list=$('#list');
   if(!rows.length){list.innerHTML='<div class="empty glass">No working configs right now. The next check runs within the hour.</div>';$('#moreBtn').hidden=true;return}
-  list.innerHTML=rows.slice(0,shown).map((c,i)=>{const l=c.latency_ms,cls=l<300?'g':l<800?'y':'r';
-    const cn=c.country?(regionName?.of(c.country)||c.country):'Unknown';
-    return `<div class="cfg glass"><div class="meta"><div class="top"><span class="proto">${esc(PNAME[c.protocol]||c.protocol)}</span>
-      <span class="cc">${flag(c.country)} ${esc(cn)}</span><span class="lat ${cls}">${esc(l)} ms</span>${c.mbps?`<span class="lat g">⚡ ${esc(c.mbps)} Mbps</span>`:''}${c.iran_checked?'<span class="lat g">🇮🇷 ✓</span>':''}</div>
+  list.innerHTML=rows.slice(0,shown).map(c=>{const i=ALL.indexOf(c);
+    return `<div class="cfg glass lift"><div class="meta"><div class="top"><span class="proto">${esc(PNAME[c.protocol]||c.protocol)}</span>
+      <span class="cc">${flag(c.country)} ${esc(cname(c.country))}</span>${c.kind?`<span class="badge">${esc(KIND[c.kind]||c.kind)}</span>`:''}${c.mbps?`<span class="lat g">⚡ ${esc(c.mbps)} Mbps</span>`:''}${c.iran_checked?`<span class="badge" title="Reached from inside Iran in the last 3 days">🇮🇷 ✓${c.iran_mobile?' '+esc(c.iran_mobile):''}</span>`:''}</div>
       <div class="rmk" title="${esc(c.remark)}">${esc(c.remark)}</div></div>
-      <div style="display:flex;gap:6px"><button class="copy mkplan" type="button" data-i="${ALL.indexOf(c)}" aria-label="Make a plan from ${esc(c.remark)}">Plan</button>
-      <button class="copy" type="button" data-i="${ALL.indexOf(c)}" aria-label="Copy ${esc(c.remark)}">Copy</button></div></div>`}).join('');
+      <div style="display:flex;gap:6px"><button class="copy mkplan" type="button" data-i="${i}" aria-label="Make a plan from ${esc(c.remark)}">Plan</button>
+      <button class="copy" type="button" data-i="${i}" aria-label="Copy ${esc(c.remark)}">Copy</button></div></div>`}).join('');
+  tiltAll();
   const more=$('#moreBtn');more.hidden=rows.length<=shown;more.textContent=`Show more (${rows.length-shown} left)`;
 }
-$('#list').addEventListener('click',async e=>{const pb=e.target.closest('.mkplan');if(pb){makePlan(ALL[+pb.dataset.i]);return}
+$('#list').addEventListener('click',async e=>{const pb=e.target.closest('.mkplan');if(pb){const c=ALL[+pb.dataset.i];if(c.country){CC=c.country;QUEUE=[];countries()}makePlan(c);return}
   const b=e.target.closest('.copy');if(!b)return;const ok=await copy(ALL[+b.dataset.i].link);
   if(ok){b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1500)}toast(ok?'Config copied':'Copy failed')});
 $('#moreBtn').onclick=()=>{shown+=12;render()};
@@ -433,9 +493,8 @@ function chips(){const counts={all:ALL.length};ALL.forEach(c=>counts[c.protocol]
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.p;shown=12;chips();render()});
 
 fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
-  ALL=(d.configs||[]).filter(c=>c.latency_ms<=200);  /* file order: Iran-checked first, then fastest download */
-  const lats=ALL.map(c=>c.latency_ms).sort((a,b)=>a-b);
-  $('#stCount').textContent=ALL.length;$('#stLat').textContent=lats.length?lats[Math.floor(lats.length/2)]+' ms':'—';
+  ALL=(d.configs||[]).filter(c=>c&&c.link);  /* file order: reached-from-Iran first; all passed the test twice */
+  $('#stCount').textContent=ALL.length;$('#stLat').textContent=new Set(ALL.map(c=>c.country).filter(Boolean)).size||'—';
   $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} servers online · checked ${ago(d.updated_at)}`;
   chips();render();countries();
 }).catch(()=>{$('#list').innerHTML='<div class="empty glass">Couldn\'t load the config list. The subscription link above still works.</div>';$('#heroStatus').textContent='Tested every hour'});
@@ -446,9 +505,12 @@ $('#dayPresets').innerHTML=[7,14,30,90,180,365].map(d=>`<button class="chip" typ
 $('#dayPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;days.value=b.dataset.d;plan()});
 const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
 let PLAN_URL='';
+let LAST=null,CC='',QUEUE=[];
+/* plan remark: 🔋♾️|📆 180d|Digital VPN|🇺🇸 United States */
+const planName=(n,cc)=>`🔋♾️|📆 ${n}d|Digital VPN`+(cc?`|${flag(cc)} ${cname(cc)}`:'');
 function plan(){const n=+days.value;
   $('#daysOut').textContent=n+(n===1?' day':' days');
-  $('#preview').textContent=`🔋♾️|📆 ${n}d|Digital VPN`;
+  $('#preview').textContent=planName(n,CC);
   document.querySelectorAll('#dayPresets .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.d===n)));
   $('#planOut').hidden=true;fill(days)}
 days.oninput=plan;plan();
@@ -457,24 +519,36 @@ function b64enc(t){let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fro
 function rename(link,name){
   if(link.startsWith('vmess://')){const c=JSON.parse(b64dec(link.slice(8).split('#')[0]));c.ps=name;return 'vmess://'+b64enc(JSON.stringify(c))}
   return link.split('#')[0]+'#'+encodeURIComponent(name)}
-let LAST=null,CC='';
 function countries(){const n={};ALL.forEach(c=>{const k=c.country||'';n[k]=(n[k]||0)+1});
-  const list=Object.keys(n).filter(k=>k).sort((a,b)=>n[b]-n[a]);
-  if(!CC||!n[CC])CC=list[0]||'';
-  $('#ccPresets').innerHTML=list.map(k=>`<button class="chip" type="button" data-c="${esc(k)}" aria-pressed="${k===CC}">${flag(k)} ${esc(regionName?.of(k)||k)} · ${n[k]}</button>`).join('');
-  $('#ccOut').textContent=CC?`${flag(CC)} ${regionName?.of(CC)||CC}`:'—'}
-$('#ccPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;CC=b.dataset.c;LAST=null;countries();$('#planOut').hidden=true});
+  const list=Object.keys(n).filter(k=>k&&n[k]>0).sort((a,b)=>(b==='IR')-(a==='IR')||n[b]-n[a]);
+  if(!CC||!n[CC])CC=list.find(k=>k!=='IR')||list[0]||'';
+  $('#ccPresets').innerHTML=list.map(k=>`<button class="chip" type="button" data-c="${esc(k)}" aria-pressed="${k===CC}">${flag(k)} ${esc(cname(k))} · ${n[k]}</button>`).join('');
+  const ir=$('#irNote');ir.hidden=!!n.IR;ir.textContent=n.IR?'':'🇮🇷 Iran: no Iran server passed the checks this hour, so it is hidden. It comes back by itself when one does.';
+  $('#ccOut').textContent=CC?`${flag(CC)} ${cname(CC)}`:'—';plan()}
+$('#ccPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;CC=b.dataset.c;LAST=null;QUEUE=[];countries();$('#planOut').hidden=true});
 function makePlan(pick){LAST=pick;
-  PLAN_URL=rename(pick.link,`🔋♾️|📆 ${+days.value}d|Digital VPN`);
+  PLAN_URL=rename(pick.link,planName(+days.value,pick.country||CC));
   $('#planUrl').textContent=PLAN_URL;
   try{$('#planQr').innerHTML=QR.svg(PLAN_URL)}catch(e){$('#planQr').textContent='QR too long — use Copy'}
   $('#planOut').hidden=false;$('#planOut').scrollIntoView({behavior:'smooth',block:'nearest'})}
-/* pool: configs already tested inside Iran first, otherwise the whole tested list */
+/* only published (double-tested) configs of the chosen country; Try another walks through all of them before repeating */
 $('#getPlan').onclick=()=>{if(!ALL.length){toast('Configs still loading');return}
   const inCC=ALL.filter(c=>(c.country||'')===CC);if(!inCC.length){toast('Pick a location first');return}
-  const ir=inCC.filter(c=>c.iran_checked),pool0=ir.length>=2?ir:inCC.slice(0,5),pool=pool0.filter(c=>c!==LAST);
-  makePlan(pool.length?pool[Math.floor(Math.random()*pool.length)]:(inCC.find(c=>c!==LAST)||inCC[0]))};
+  if(!QUEUE.length||QUEUE.some(c=>!inCC.includes(c))){const ir=inCC.filter(c=>c.iran_checked).sort(()=>Math.random()-.5),rest=inCC.filter(c=>!c.iran_checked).sort(()=>Math.random()-.5);
+    QUEUE=ir.concat(rest);if(QUEUE.length>1&&QUEUE[0]===LAST)QUEUE.push(QUEUE.shift())}
+  makePlan(QUEUE.shift());if(inCC.length===1)toast('Only one config in this country right now')};
 $('#againPlan').onclick=()=>$('#getPlan').click();
+/* ---------- 3D: card tilt (mouse/pen only) + scroll parallax; off when Reduce Motion is on ---------- */
+const still=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');
+function tiltAll(){if(still.matches||!fine.matches)return;document.querySelectorAll('.lift:not([data-t])').forEach(el=>{el.dataset.t=1;
+  el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    el.classList.add('tilting');el.style.transform=`rotateX(${(-y*6).toFixed(2)}deg) rotateY(${(x*8).toFixed(2)}deg) translateZ(6px)`});
+  el.addEventListener('pointerleave',()=>{el.classList.remove('tilting');el.style.transform=''})})}
+tiltAll();
+(()=>{if(still.matches)return;const b=[...document.querySelectorAll('.blobs i')],orb=$('#orb')?.parentElement;let tk=false;
+  const go=()=>{const y=scrollY;b.forEach((el,i)=>el.style.transform=`translate3d(0,${(-y*(.08+i*.06)).toFixed(1)}px,0)`);
+    if(orb)orb.style.transform=`translate3d(0,${(y*.25).toFixed(1)}px,0) scale(${Math.max(.7,1-y/1400).toFixed(3)})`;tk=false};
+  addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(go)}},{passive:true});go()})();
 $('#copyPlan').onclick=async()=>toast(await copy(PLAN_URL)?'Config copied':'Copy failed — long-press it');
 </script>
 </body>
