@@ -226,16 +226,20 @@ footer p{margin:6px 0}
     <div class="sec-h">
       <div>
         <h2>Plan maker</h2>
-        <p class="sub">Free. Pick your days, get your own config.</p>
+        <p class="sub">Free. Pick a country and your days, get your own config. Every server is tested for YouTube, Instagram, TikTok and WhatsApp.</p>
       </div>
     </div>
     <div class="plan glass">
       <span class="soon">Free</span>
       <div class="field" style="margin-top:34px">
+        <label>1. Location <output id="ccOut">—</output></label>
+        <div class="presets" id="ccPresets"></div>
+      </div>
+      <div class="field">
         <label>Data <output>♾️ Unlimited</output></label>
       </div>
       <div class="field">
-        <label for="days">Validity <output id="daysOut">7 days</output></label>
+        <label for="days">2. Validity <output id="daysOut">7 days</output></label>
         <input type="range" id="days" min="7" max="365" step="1" value="7">
         <div class="ticks"><span>7d</span><span>180d</span><span>365d</span></div>
         <div class="presets" id="dayPresets"></div>
@@ -433,7 +437,7 @@ fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.sta
   const lats=ALL.map(c=>c.latency_ms).sort((a,b)=>a-b);
   $('#stCount').textContent=ALL.length;$('#stLat').textContent=lats.length?lats[Math.floor(lats.length/2)]+' ms':'—';
   $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} servers online · checked ${ago(d.updated_at)}`;
-  chips();render();
+  chips();render();countries();
 }).catch(()=>{$('#list').innerHTML='<div class="empty glass">Couldn\'t load the config list. The subscription link above still works.</div>';$('#heroStatus').textContent='Tested every hour'});
 
 /* ---------- plan maker (free: one config, unlimited data) ---------- */
@@ -453,7 +457,13 @@ function b64enc(t){let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fro
 function rename(link,name){
   if(link.startsWith('vmess://')){const c=JSON.parse(b64dec(link.slice(8).split('#')[0]));c.ps=name;return 'vmess://'+b64enc(JSON.stringify(c))}
   return link.split('#')[0]+'#'+encodeURIComponent(name)}
-let LAST=null;
+let LAST=null,CC='';
+function countries(){const n={};ALL.forEach(c=>{const k=c.country||'';n[k]=(n[k]||0)+1});
+  const list=Object.keys(n).filter(k=>k).sort((a,b)=>n[b]-n[a]);
+  if(!CC||!n[CC])CC=list[0]||'';
+  $('#ccPresets').innerHTML=list.map(k=>`<button class="chip" type="button" data-c="${esc(k)}" aria-pressed="${k===CC}">${flag(k)} ${esc(regionName?.of(k)||k)} · ${n[k]}</button>`).join('');
+  $('#ccOut').textContent=CC?`${flag(CC)} ${regionName?.of(CC)||CC}`:'—'}
+$('#ccPresets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;CC=b.dataset.c;LAST=null;countries();$('#planOut').hidden=true});
 function makePlan(pick){LAST=pick;
   PLAN_URL=rename(pick.link,`🔋♾️|📆 ${+days.value}d|Digital VPN`);
   $('#planUrl').textContent=PLAN_URL;
@@ -461,8 +471,9 @@ function makePlan(pick){LAST=pick;
   $('#planOut').hidden=false;$('#planOut').scrollIntoView({behavior:'smooth',block:'nearest'})}
 /* pool: configs already tested inside Iran first, otherwise the whole tested list */
 $('#getPlan').onclick=()=>{if(!ALL.length){toast('Configs still loading');return}
-  const ir=ALL.filter(c=>c.iran_checked),pool=(ir.length>=3?ir:ALL.slice(0,10)).filter(c=>c!==LAST);
-  makePlan(pool.length?pool[Math.floor(Math.random()*pool.length)]:ALL[0])};
+  const inCC=ALL.filter(c=>(c.country||'')===CC);if(!inCC.length){toast('Pick a location first');return}
+  const ir=inCC.filter(c=>c.iran_checked),pool0=ir.length>=2?ir:inCC.slice(0,5),pool=pool0.filter(c=>c!==LAST);
+  makePlan(pool.length?pool[Math.floor(Math.random()*pool.length)]:(inCC.find(c=>c!==LAST)||inCC[0]))};
 $('#againPlan').onclick=()=>$('#getPlan').click();
 $('#copyPlan').onclick=async()=>toast(await copy(PLAN_URL)?'Config copied':'Copy failed — long-press it');
 </script>

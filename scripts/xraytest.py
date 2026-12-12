@@ -21,6 +21,12 @@ TEST_URL = "https://www.youtube.com/generate_204"   # must reach YouTube
 SPEED_URL = "https://speed.cloudflare.com/__down?bytes=3000000"
 SPEED_TIMEOUT = 15
 MIN_MBPS = 3.0
+SOCIAL_URLS = [  # every one must answer through the config
+    "https://www.tiktok.com/",
+    "https://web.whatsapp.com/",
+    "https://www.instagram.com/",
+]
+SOCIAL_TIMEOUT = 10
 REQ_TIMEOUT = 10          # seconds per proxied request
 BATCH = 40                # outbounds per Xray process
 PARALLEL_BATCHES = 4
@@ -170,6 +176,19 @@ async def _speed(port: int, sem) -> float:
             return 0.0
 
 
+async def _social(port: int, sem) -> bool:
+    async def one(url):
+        pr = await asyncio.create_subprocess_exec(
+            "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-A", "Mozilla/5.0",
+            "-m", str(SOCIAL_TIMEOUT), "--socks5-hostname", f"127.0.0.1:{port}", url,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await pr.communicate()
+        code = out.decode().strip()
+        return code.isdigit() and 200 <= int(code) < 500
+    async with sem:
+        return all(await asyncio.gather(*(one(u) for u in SOCIAL_URLS)))
+
+
 async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
     async with slot:
         d = tempfile.mkdtemp()
@@ -186,7 +205,10 @@ async def _batch(xray: str, obs: list[dict], base: int, slot) -> list:
             sem = asyncio.Semaphore(8)
             spd = await asyncio.gather(*((_speed(base + i, sem) if l is not None else asyncio.sleep(0, 0.0))
                                          for i, l in enumerate(lat)))
-            return [(l, sp) if l is not None and sp >= MIN_MBPS else None for l, sp in zip(lat, spd)]
+            ok = [l is not None and sp >= MIN_MBPS for l, sp in zip(lat, spd)]
+            soc = await asyncio.gather(*((_social(base + i, sem) if o else asyncio.sleep(0, False))
+                                         for i, o in enumerate(ok)))
+            return [(l, sp) if o and so else None for l, sp, o, so in zip(lat, spd, ok, soc)]
         finally:
             if pr.returncode is None:
                 pr.kill()
@@ -213,5 +235,5 @@ async def test_links(links: list[str], xray: str | None = None) -> list:
     for ch, out in zip(chunks, outs):
         for j, r in zip(ch, out):
             res[j] = r
-    print(f"[xray] {sum(r is not None for r in res)} passed YouTube + speed test in {time.time() - t0:.0f}s")
+    print(f"[xray] {sum(r is not None for r in res)} passed YouTube, TikTok, WhatsApp, Instagram + speed test in {time.time() - t0:.0f}s")
     return res
