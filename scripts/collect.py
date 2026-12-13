@@ -371,6 +371,24 @@ def load_evidence() -> dict[str, dict]:
 
 
 # -------------------------------------------------------------------- main ---
+# MCI heuristic (2026-12-13): the one config Mahrad confirmed on MCI is Reality+vision on 443 with
+# its own obscure SNI. Big-brand decoy SNIs (apple, cloudflare, yahoo...) on unrelated IPs seem to be
+# caught by MCI's SNI/IP checks, so rank those lower. Heuristic, not a proof.
+BIG_SNI = re.compile(r"(^|\.)(apple|icloud|cloudflare|google|gstatic|youtube|microsoft|bing|yahoo|amazon|aws|speedtest|"
+                     r"discord|zula|samsung|nvidia|intel|oracle|cisco|github|mozilla|vk|yandex|tgju|digikala|"
+                     r"udemy|foxsports|nytimes|stackoverflow|wikipedia|whatsapp|instagram|facebook|telegram|refersion|"
+                     r"tradingview|spotify|dl\.google|cdn77|akamai|fastly|ea|steam|sony|lovelive|hp)\.[a-z.]+$", re.I)
+
+def mci_likely(x):
+    l = x["link"]
+    if x["info"]["mobile"] == "MCI":
+        return True
+    if x["info"]["port"] != 443 or "security=reality" not in l or "flow=xtls-rprx-vision" not in l:
+        return False
+    m = re.search(r"[?&]sni=([^&#]+)", l)
+    return bool(m) and not BIG_SNI.search(urllib.parse.unquote(m.group(1)).lower())
+
+
 async def main() -> int:
     links, iran_links = [], set()
     for url in SOURCES:
@@ -573,7 +591,7 @@ async def main() -> int:
         if not re.fullmatch(r"[A-Z]{2}", cc) or cc in ("XX", "T1"):
             continue
         rows.append(dict(lat=lat_ms, link=link, info=info, mbps=mbps, cc=cc))
-    rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", "flow=xtls-rprx-vision" not in x["link"] or x["info"]["port"] != 443, not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
+    rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not mci_likely(x), not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
 
     # round-robin by country so every location gets configs
     by = defaultdict(list)
@@ -585,7 +603,7 @@ async def main() -> int:
             if r < len(by[cc]) and len(picked) < KEEP:
                 picked.append(by[cc][r])
         r += 1
-    picked.sort(key=lambda x: (x["info"]["mobile"] != "MCI", "flow=xtls-rprx-vision" not in x["link"] or x["info"]["port"] != 443, not x["info"]["iran"], x["info"]["mobile"] is None, x["cc"], -x["mbps"]))
+    picked.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not mci_likely(x), not x["info"]["iran"], x["info"]["mobile"] is None, x["cc"], -x["mbps"]))
 
     if not picked:
         print("[done] nothing passed; keeping previous output", file=sys.stderr)
@@ -606,6 +624,8 @@ async def main() -> int:
             row["iran_checked"] = True
         if info["mobile"]:
             row["iran_mobile"] = info["mobile"]
+        if mci_likely(x):
+            row["mci_likely"] = True
         meta.append(row)
 
     counts = defaultdict(int)
@@ -615,6 +635,9 @@ async def main() -> int:
     raw = "\n".join(out_links) + "\n"
     (OUT / "sub-raw.txt").write_text(raw, encoding="utf-8")
     (OUT / "sub.txt").write_text(base64.b64encode(raw.encode()).decode() + "\n", encoding="ascii")
+    mraw = "\n".join(m["link"] for m in meta if m.get("mci_likely")) + "\n"
+    (OUT / "sub-mci-raw.txt").write_text(mraw, encoding="utf-8")
+    (OUT / "sub-mci.txt").write_text(base64.b64encode(mraw.encode()).decode() + "\n", encoding="ascii")
     (OUT / "configs.json").write_text(json.dumps(
         {"updated_at": now, "count": len(meta), "countries": dict(sorted(counts.items(), key=lambda kv: -kv[1])),
          "clean_ip": CLEAN_IPS[0], "configs": meta}, ensure_ascii=False, indent=1), encoding="utf-8")
