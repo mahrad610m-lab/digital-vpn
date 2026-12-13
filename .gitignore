@@ -1,3 +1,7 @@
 shots/
 __pycache__/
 *.pyc
+worker/.uuid
+worker/meta.json
+worker/cm.json
+worker/worker.js

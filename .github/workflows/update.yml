@@ -40,9 +40,9 @@ jobs:
           echo "XRAY=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/xray/xray" version | head -1
 
-      - name: Collect and test configs (Iran-friendly only, real traffic through Xray, twice)
+      - name: Build and test our own configs (Cloudflare Worker on digitalvpn.dpdns.org)
         if: steps.fresh.outputs.skip != '1'
-        run: python scripts/collect.py
+        run: python scripts/own.py
 
       - name: Commit changes
         if: steps.fresh.outputs.skip != '1'
