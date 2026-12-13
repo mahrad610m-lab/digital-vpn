@@ -484,7 +484,8 @@ async def main() -> int:
                 and dom and not is_ip(dom) and not dom.endswith(".workers.dev") and not dom.endswith(".pages.dev"):
             info["cls"] = "cdn"
         elif sec == "reality" and net in REALITY_NETS and info["sni"] and not is_ip(info["sni"]) \
-                and (info["port"] == 443 or info["iran"]) and (white_sni(info["sni"]) or info["iran"]):
+                and (info["port"] == 443 or info["iran"]) and (white_sni(info["sni"]) or info["iran"]
+                     or (info["port"] == 443 and "flow=xtls-rprx-vision" in link)):  # MCI type: own-domain SNI
             info["cls"] = "reality"
         elif sec == "tls" and info["iran"] and info["port"] in CF_TLS_PORTS and dom and not is_ip(dom):
             info["cls"] = "tls443"
