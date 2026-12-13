@@ -595,7 +595,12 @@ async def main() -> int:
             continue
         rows.append(dict(lat=lat_ms, link=link, info=info, mbps=mbps, cc=cc))
     # speed floor 5 Mbps (Mahrad wants them fast); user-verified MCI configs always stay
-    rows = [x for x in rows if x["mbps"] >= 5 or x["info"].get("mobile") == "MCI"]
+    # ...but keep the 2 fastest per country so no country disappears (Mahrad wants every country)
+    best = defaultdict(list)
+    for x in sorted(rows, key=lambda x: -x["mbps"]):
+        best[x["cc"]].append(x)
+    keep_ids = {id(v) for lst in best.values() for v in lst[:2]}
+    rows = [x for x in rows if x["mbps"] >= 5 or x["info"].get("mobile") == "MCI" or id(x) in keep_ids]
     rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not mci_likely(x), not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
 
     # round-robin by country so every location gets configs
