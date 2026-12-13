@@ -74,6 +74,13 @@ SOURCES = IRAN_SOURCES + [
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/mix",
 ]
+# public Telegram channels (web preview) that post fresh configs, often labelled
+# with the Iranian operator they were tested on (همراه اول = MCI, ایرانسل = Irancell)
+TG_CHANNELS = ["configpluse", "v2ray1_ng", "v2ray_swhil", "Outline_Vpn", "FreeV2rays",
+               "Free_Internet_Iran", "v2ray_configs_pool", "ConfigsHUB", "VmessProtocol",
+               "prrofile_purple", "vless_vmess", "DirectVPN", "PrivateVPNs", "v2rayngvpn", "vpnod"]
+OP_PATTERNS = (("MCI", re.compile(r"همراه|\bMCI\b|hamrah", re.I)),
+               ("Irancell", re.compile(r"ایرانسل|irancell|\bMTN\b", re.I)))
 EVIDENCE_URL = OR + "output/site_access/aistudio_iran_evidence.json"
 EVIDENCE_DAYS = 3
 MOBILE_ASNS = {"AS197207": "MCI", "AS44244": "Irancell", "AS57218": "Rightel"}
@@ -375,6 +382,29 @@ async def main() -> int:
                 iran_links.update(l.strip() for l in found)
         except Exception as e:
             print(f"[source] FAILED {url}: {e}", file=sys.stderr)
+    tg_links, tg_ops = set(), {}
+    for ch in TG_CHANNELS:
+        try:
+            import html as _html
+            raw = fetch(f"https://t.me/s/{ch}")
+            found = []
+            # one post at a time, so an operator named in the post text labels its links
+            for post in raw.split('tgme_widget_message_text')[1:]:
+                text = _html.unescape(re.sub(r"<br\s*/?>", "\n", post.split('tgme_widget_message_footer')[0]))
+                text = re.sub(r"<[^>]+>", " ", text)
+                for line in text.splitlines():
+                    for l in LINK_RE.findall(line):
+                        l = l.strip()
+                        found.append(l)
+                        for op, pat in OP_PATTERNS:
+                            if pat.search(line.split(l)[0]) or (pat.search(text) and len(LINK_RE.findall(text)) <= 3):
+                                tg_ops[l] = op
+                                break
+            print(f"[telegram] {len(found):4d}  {ch}  ({sum(1 for l in found if l in tg_ops)} operator-labelled)")
+            links += found
+            tg_links.update(found)
+        except Exception as e:
+            print(f"[telegram] FAILED {ch}: {e}", file=sys.stderr)
     evidence = load_evidence()
 
     seen, cands = set(), []
@@ -389,6 +419,14 @@ async def main() -> int:
             continue
         seen.add(info["key"])
         info["listed_iran"] = link in iran_links
+        info["op"] = tg_ops.get(link)
+        rk = urllib.parse.unquote(info.get("old_remark") or "")
+        for op, pat in OP_PATTERNS:
+            if not info["op"] and pat.search(rk):
+                info["op"] = op
+                break
+        if info["op"]:
+            info["listed_iran"] = True
         cands.append((link, info))
     print(f"[parse] {len(links)} raw -> {len(cands)} unique TLS/Reality candidates")
 
@@ -407,10 +445,13 @@ async def main() -> int:
         info["ip"] = ip
         ev = evidence.get(f"{ip}:{info['port']}")
         info["iran"] = bool(ev) or info["listed_iran"]
-        info["mobile"] = (ev or {}).get("mobile")
+        info["mobile"] = info.get("op") or (ev or {}).get("mobile")
         net, sec = info["net"], info["sec"]
         dom = info["sni"] or info["hh"] or ("" if is_ip(info["host"]) else info["host"])
-        if sec == "tls" and net in CDN_NETS and info["port"] in CF_TLS_PORTS and is_cf(ip) \
+        if info.get("op"):
+            # posted as tested on an Iranian operator: keep exactly as published
+            info["cls"] = "reality" if sec == "reality" else "tls443"
+        elif sec == "tls" and net in CDN_NETS and info["port"] in CF_TLS_PORTS and is_cf(ip) \
                 and dom and not is_ip(dom) and not dom.endswith(".workers.dev") and not dom.endswith(".pages.dev"):
             info["cls"] = "cdn"
         elif sec == "reality" and net in REALITY_NETS and info["sni"] and not is_ip(info["sni"]) \
@@ -468,7 +509,7 @@ async def main() -> int:
 
     # pick pass-1 set: Iran-evidenced first, then round-robin by guessed country
     by_cc = defaultdict(list)
-    for a in sorted(alive, key=lambda a: (not a[2]["iran"], a[2]["cls"] != "cdn", a[0] > SORT_LATENCY_MS, a[0])):
+    for a in sorted(alive, key=lambda a: (not a[2].get("op"), not a[2]["iran"], a[2]["cls"] != "cdn", a[0] > SORT_LATENCY_MS, a[0])):
         by_cc["CDN" if a[2]["cls"] == "cdn" else (a[2]["geo"] or "?")].append(a)
     test, r = [], 0
     # countries that had fewer than 3 configs last run get extra test slots
@@ -521,7 +562,7 @@ async def main() -> int:
         if not re.fullmatch(r"[A-Z]{2}", cc) or cc in ("XX", "T1"):
             continue
         rows.append(dict(lat=lat_ms, link=link, info=info, mbps=mbps, cc=cc))
-    rows.sort(key=lambda x: (not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
+    rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
 
     # round-robin by country so every location gets configs
     by = defaultdict(list)
@@ -533,7 +574,7 @@ async def main() -> int:
             if r < len(by[cc]) and len(picked) < KEEP:
                 picked.append(by[cc][r])
         r += 1
-    picked.sort(key=lambda x: (not x["info"]["iran"], x["info"]["mobile"] is None, x["cc"], -x["mbps"]))
+    picked.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not x["info"]["iran"], x["info"]["mobile"] is None, x["cc"], -x["mbps"]))
 
     if not picked:
         print("[done] nothing passed; keeping previous output", file=sys.stderr)
