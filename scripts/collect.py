@@ -381,7 +381,7 @@ BIG_SNI = re.compile(r"(^|\.)(apple|icloud|cloudflare|google|gstatic|youtube|mic
 
 def mci_likely(x):
     l = x["link"]
-    if x["info"]["mobile"] == "MCI":
+    if x["info"].get("mobile") == "MCI":
         return True
     if x["info"]["port"] != 443 or "security=reality" not in l or "flow=xtls-rprx-vision" not in l:
         return False
@@ -536,6 +536,9 @@ async def main() -> int:
     alive = [(l, link, info) for (link, info), l in zip(stage, lat) if l is not None]
     print(f"[tcp+tls] {len(alive)}/{len(stage)} reachable in {time.time() - t0:.0f}s")
 
+    # MCI-only mode (Mahrad 2026-12-13: every config and plan must suit MCI 4G)
+    alive = [a for a in alive if mci_likely({"link": a[1], "info": a[2]})]
+    print(f"[mci] {len(alive)} MCI-type candidates reachable")
     # pick pass-1 set: Iran-evidenced first, then round-robin by guessed country
     by_cc = defaultdict(list)
     for a in sorted(alive, key=lambda a: (not a[2].get("op"), not a[2]["iran"], a[2]["cls"] != "cdn", a[0] > SORT_LATENCY_MS, a[0])):
@@ -591,6 +594,7 @@ async def main() -> int:
         if not re.fullmatch(r"[A-Z]{2}", cc) or cc in ("XX", "T1"):
             continue
         rows.append(dict(lat=lat_ms, link=link, info=info, mbps=mbps, cc=cc))
+    rows = [x for x in rows if mci_likely(x)]
     rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not mci_likely(x), not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
 
     # round-robin by country so every location gets configs
