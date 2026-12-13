@@ -1,0 +1,23 @@
+name: Debug own config
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sL -o x.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip && unzip -oq x.zip xray
+          curl -s -m 10 -w " %{http_code}\n" https://digitalvpn.dpdns.org/health
+          python3 - <<'PY'
+          import sys,json; sys.path.insert(0,'scripts'); import own, xraytest
+          ob=xraytest.outbound(own.variants()[0][0],"o0"); print(json.dumps(ob))
+          ob["tag"]="o0"
+          json.dump({"log":{"loglevel":"debug"},"inbounds":[{"port":10808,"listen":"127.0.0.1","protocol":"socks"}],"outbounds":[ob]},open("c.json","w"))
+          PY
+          ./xray run -c c.json > xl.txt 2>&1 &
+          sleep 2
+          curl -sv -m 15 --socks5-hostname 127.0.0.1:10808 https://www.youtube.com/generate_204 -o /dev/null 2>&1 | tail -15
+          curl -s -m 15 --socks5-hostname 127.0.0.1:10808 http://ip-api.com/line/?fields=countryCode,query
+          curl -s -m 15 --socks5-hostname 127.0.0.1:10808 -o /dev/null -w "speed %{speed_download}\n" https://proof.ovh.net/files/10Mb.dat
+          tail -40 xl.txt
