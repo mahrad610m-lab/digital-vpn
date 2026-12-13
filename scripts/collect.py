@@ -56,8 +56,10 @@ IRAN_SOURCES = [   # lists whose endpoints were reached from Iranian networks
 ]
 SOURCES = IRAN_SOURCES + [
     OR + "output/all_valid_proxies.txt",
-    OR + "output/country/HK.txt", OR + "output/country/GB.txt",
-    OR + "output/country/CA.txt", OR + "output/country/IR.txt",
+] + [OR + f"output/country/{c}.txt" for c in (
+    "HK", "GB", "CA", "IR", "BG", "BY", "PL", "VN", "ES", "SA", "AU", "IN", "LV", "RO",
+    "FI", "FR", "KR", "CH", "TR", "IT", "SE", "AT", "EE", "SG", "JP", "AE", "BR", "MX",
+    "CZ", "HU", "PT", "IE", "NO", "DK", "LT", "MD", "AM", "GE", "KZ", "TW", "TH", "MY", "ID")] + [
     "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/iran.txt",
     "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/reality.txt",
     "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/tls.txt",
@@ -469,12 +471,22 @@ async def main() -> int:
     for a in sorted(alive, key=lambda a: (not a[2]["iran"], a[2]["cls"] != "cdn", a[0] > SORT_LATENCY_MS, a[0])):
         by_cc["CDN" if a[2]["cls"] == "cdn" else (a[2]["geo"] or "?")].append(a)
     test, r = [], 0
-    order = sorted(by_cc, key=lambda c: (c != "HK", c))
+    # countries that had fewer than 3 configs last run get extra test slots
+    try:
+        prev = json.load(open(Path(__file__).resolve().parent.parent / "docs/sub/configs.json"))
+        prev_n = defaultdict(int)
+        for x in prev.get("configs", []):
+            prev_n[(x.get("country") or "").upper()] += 1
+    except Exception:
+        prev_n = defaultdict(int)
+    thin = {c for c in by_cc if c not in ("CDN", "?") and prev_n[c] < 3}
+    print(f"[thin] extra slots for {sorted(thin)}")
+    order = sorted(by_cc, key=lambda c: (c not in thin and c != "HK", c))
     while len(test) < REAL_TEST_MAX and r < MAX_PER_TEST_COUNTRY:
         added = False
         for cc in order:
             # Cloudflare configs exit in many countries, so they get more slots; Mahrad asked for more Hong Kong
-            k = 6 if cc == "CDN" else 2 if cc == "HK" else 1
+            k = 6 if cc == "CDN" else 4 if cc in thin else 2 if cc == "HK" else 1
             chunk = by_cc[cc][r * k:(r + 1) * k]
             test += chunk
             added = added or bool(chunk)
