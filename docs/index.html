@@ -211,9 +211,10 @@ main{perspective:1400px}
         Digital VPN
       </a>
       <nav>
-        <a class="nl" href="#free">Free configs</a>
-        <a class="nl" href="#plans">Plan maker</a>
-        <a class="nl" href="#howto">How to</a>
+        <a class="nl" href="#free" data-i18n="k0">Free configs</a>
+        <a class="nl" href="#plans" data-i18n="k1">Plan maker</a>
+        <a class="nl" href="#howto" data-i18n="k2">How to</a>
+        <button class="icon-btn" id="langBtn" type="button" aria-label="Change language / تغییر زبان" style="font-weight:700;font-size:13px;width:auto;padding:0 10px">فارسی</button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Theme"></button>
       </nav>
     </div>
@@ -225,89 +226,89 @@ main{perspective:1400px}
     <div class="stage3d" aria-hidden="true"><div class="orb" id="orb"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="sat"></i><i class="sat b"></i>
       <span class="core"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l7.5 2.8v5.6c0 5-3.2 8.9-7.5 10.6-4.3-1.7-7.5-5.6-7.5-10.6V5.3z" fill="#fff"/><path d="M8.5 12l2.4 2.4 4.6-4.8" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
     <div class="shadow3d" aria-hidden="true"></div>
-    <span class="pill"><span class="dot"></span><span id="heroStatus">Checking servers…</span></span>
-    <h1>Free V2Ray configs, <em>tested every hour</em></h1>
-    <p class="lead">Picked for Iran and mobile data: Cloudflare-fronted and Reality servers on port 443, ranked by what was reached from inside Iran. Each one passes a real-traffic test twice, every hour.</p>
+    <span class="pill"><span class="dot"></span><span id="heroStatus" data-i18n="k3">Checking servers…</span></span>
+    <h1 data-i18n="k4">Free V2Ray configs, <em>tested every hour</em></h1>
+    <p class="lead" data-i18n="k5">Picked for Iran and mobile data: Cloudflare-fronted and Reality servers on port 443, ranked by what was reached from inside Iran. Each one passes a real-traffic test twice, every hour.</p>
     <div class="cta">
       <button class="btn btn-primary" type="button" data-copy-sub>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         Copy subscription link
       </button>
-      <a class="btn btn-ghost" href="#free">Browse configs</a>
+      <a class="btn btn-ghost" href="#free" data-i18n="k6">Browse configs</a>
     </div>
     <div class="stats">
-      <div class="stat glass lift"><b id="stCount">—</b><span>working now</span></div>
-      <div class="stat glass lift"><b id="stLat">—</b><span>countries</span></div>
-      <div class="stat glass lift"><b id="stAge">—</b><span>last check</span></div>
+      <div class="stat glass lift"><b id="stCount">—</b><span data-i18n="k7">working now</span></div>
+      <div class="stat glass lift"><b id="stLat">—</b><span data-i18n="k8">countries</span></div>
+      <div class="stat glass lift"><b id="stAge">—</b><span data-i18n="k9">last check</span></div>
     </div>
   </section>
 
   <section id="free">
     <div class="sec-h">
       <div>
-        <h2>Free configs</h2>
-        <p class="sub">One link adds every working server to your app.</p>
+        <h2 data-i18n="k0">Free configs</h2>
+        <p class="sub" data-i18n="k10">One link adds every working server to your app.</p>
       </div>
     </div>
 
     <div class="subcard glass lift">
       <div>
-        <div class="small" style="margin-bottom:6px;font-weight:650">Subscription link</div>
+        <div class="small" style="margin-bottom:6px;font-weight:650" data-i18n="k11">Subscription link</div>
         <div class="urlbox" id="subUrl">…</div>
         <div class="row" style="margin-top:10px">
-          <button class="btn btn-primary" type="button" data-copy-sub>Copy subscription link</button>
-          <button class="btn btn-ghost" type="button" id="copyAll">Copy all configs</button>
+          <button class="btn btn-primary" type="button" data-copy-sub data-i18n="k12">Copy subscription link</button>
+          <button class="btn btn-ghost" type="button" id="copyAll" data-i18n="k13">Copy all configs</button>
         </div>
-        <p class="small" style="margin:10px 0 0">Scan the QR code from another phone, or paste the link into your app as a subscription and tap update.</p>
+        <p class="small" style="margin:10px 0 0" data-i18n="k14">Scan the QR code from another phone, or paste the link into your app as a subscription and tap update.</p>
       </div>
       <div class="qr" id="qr" role="img" aria-label="QR code of the subscription link"></div>
     </div>
 
     <div class="chips" id="chips" role="group" aria-label="Filter by protocol"></div>
-    <div class="list" id="list"><div class="empty glass">Loading configs…</div></div>
+    <div class="list" id="list"><div class="empty glass" data-i18n="k15">Loading configs…</div></div>
     <div class="more"><button class="btn btn-ghost" type="button" id="moreBtn" hidden>Show more</button></div>
   </section>
 
   <section id="plans">
     <div class="sec-h">
       <div>
-        <h2>Plan maker</h2>
-        <p class="sub">Free. Pick a country and your days, get your own config. Every server passed YouTube, Instagram, TikTok and WhatsApp twice.</p>
+        <h2 data-i18n="k1">Plan maker</h2>
+        <p class="sub" data-i18n="k16">Free. Pick a country and your days, get your own config. Every server passed YouTube, Instagram, TikTok and WhatsApp twice.</p>
       </div>
     </div>
     <div class="plan glass lift">
-      <span class="soon">Free</span>
+      <span class="soon" data-i18n="k17">Free</span>
       <div class="field" style="margin-top:34px">
-        <label>1. Location <output id="ccOut">—</output></label>
+        <label><span data-i18n="k42">1. Location </span><output id="ccOut">—</output></label>
         <div class="presets" id="ccPresets"></div>
         <div class="small" id="irNote" style="margin-top:8px" hidden></div>
       </div>
       <div class="field">
-        <label>Data <output>♾️ Unlimited</output></label>
+        <label><span data-i18n="k43">Data </span><output>♾️ Unlimited</output></label>
       </div>
       <div class="field">
-        <label for="days">2. Validity <output id="daysOut">7 days</output></label>
+        <label for="days"><span data-i18n="k44">2. Validity </span><output id="daysOut">7 days</output></label>
         <input type="range" id="days" min="7" max="365" step="1" value="7">
         <div class="ticks"><span>7d</span><span>180d</span><span>365d</span></div>
         <div class="presets" id="dayPresets"></div>
       </div>
-      <div class="small" style="font-weight:650;margin-bottom:6px">Your config names will look like</div>
+      <div class="small" style="font-weight:650;margin-bottom:6px" data-i18n="k18">Your config names will look like</div>
       <div class="preview" id="preview">🔋♾️|📆 7d|Digital VPN</div>
       <div class="row" style="margin-top:14px">
-        <button class="btn btn-primary" type="button" id="getPlan">Get my free plan</button>
+        <button class="btn btn-primary" type="button" id="getPlan" data-i18n="k19">Get my free plan</button>
       </div>
       <div id="planOut" hidden style="margin-top:16px">
-        <div class="small" style="margin-bottom:6px;font-weight:650">Your config</div>
+        <div class="small" style="margin-bottom:6px;font-weight:650" data-i18n="k20">Your config</div>
         <div class="urlbox" id="planUrl" style="max-height:90px;overflow:auto;word-break:break-all"></div>
         <div class="row" style="margin-top:10px">
-          <button class="btn btn-primary" type="button" id="copyPlan">Copy config</button>
-          <button class="btn" type="button" id="againPlan">Timeout? Try another</button>
+          <button class="btn btn-primary" type="button" id="copyPlan" data-i18n="k21">Copy config</button>
+          <button class="btn" type="button" id="againPlan" data-i18n="k22">Timeout? Try another</button>
         </div>
         <div class="qr" id="planQr" role="img" aria-label="QR code of your config" style="margin-top:14px"></div>
       </div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
-        <span>Copy the config and paste it into your app, or scan the QR code. Data is unlimited because these are free shared servers. If it times out, tap “Try another”, or tap Plan next to any config in the list that already works for you.</span>
+        <span data-i18n="k23">Copy the config and paste it into your app, or scan the QR code. Data is unlimited because these are free shared servers. If it times out, tap “Try another”, or tap Plan next to any config in the list that already works for you.</span>
       </div>
     </div>
   </section>
@@ -315,8 +316,8 @@ main{perspective:1400px}
   <section id="howto">
     <div class="sec-h">
       <div>
-        <h2>How to connect</h2>
-        <p class="sub">Copy the subscription link first, then follow your app.</p>
+        <h2 data-i18n="k24">How to connect</h2>
+        <p class="sub" data-i18n="k25">Copy the subscription link first, then follow your app.</p>
       </div>
     </div>
     <div class="apps">
@@ -324,9 +325,9 @@ main{perspective:1400px}
         <div class="plat">iPhone · iPad</div>
         <h3>Streisand</h3>
         <ol>
-          <li>Install Streisand from the App Store.</li>
-          <li>Tap <b>+</b> → <b>Add from clipboard</b> (or Subscription → paste the link).</li>
-          <li>Pull down to refresh, pick a server, tap connect and allow the VPN profile.</li>
+          <li data-i18n="k26">Install Streisand from the App Store.</li>
+          <li data-i18n="k27">Tap <b>+</b> → <b>Add from clipboard</b> (or Subscription → paste the link).</li>
+          <li data-i18n="k28">Pull down to refresh, pick a server, tap connect and allow the VPN profile.</li>
         </ol>
         <a href="https://apps.apple.com/app/streisand/id6450534064" rel="noopener noreferrer" target="_blank">App Store ↗</a>
       </div>
@@ -334,9 +335,9 @@ main{perspective:1400px}
         <div class="plat">iPhone · iPad</div>
         <h3>V2Box</h3>
         <ol>
-          <li>Install V2Box from the App Store.</li>
-          <li>Open <b>Configs</b> → <b>+</b> → <b>Add subscription</b>, paste the link, save.</li>
-          <li>Tap update, choose a server, then switch <b>Connect</b> on.</li>
+          <li data-i18n="k29">Install V2Box from the App Store.</li>
+          <li data-i18n="k30">Open <b>Configs</b> → <b>+</b> → <b>Add subscription</b>, paste the link, save.</li>
+          <li data-i18n="k31">Tap update, choose a server, then switch <b>Connect</b> on.</li>
         </ol>
         <a href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" rel="noopener noreferrer" target="_blank">App Store ↗</a>
       </div>
@@ -344,9 +345,9 @@ main{perspective:1400px}
         <div class="plat">Android</div>
         <h3>v2rayNG</h3>
         <ol>
-          <li>Install v2rayNG (Google Play or GitHub release).</li>
-          <li>Menu ☰ → <b>Subscription group setting</b> → <b>+</b>, paste the link, save.</li>
-          <li>⋮ → <b>Update subscription</b>, then ⋮ → <b>Test all real delay</b>, pick the fastest and tap ▶.</li>
+          <li data-i18n="k32">Install v2rayNG (Google Play or GitHub release).</li>
+          <li data-i18n="k33">Menu ☰ → <b>Subscription group setting</b> → <b>+</b>, paste the link, save.</li>
+          <li data-i18n="k34">⋮ → <b>Update subscription</b>, then ⋮ → <b>Test all real delay</b>, pick the fastest and tap ▶.</li>
         </ol>
         <a href="https://github.com/2dust/v2rayNG/releases" rel="noopener noreferrer" target="_blank">Download ↗</a>
       </div>
@@ -354,34 +355,40 @@ main{perspective:1400px}
         <div class="plat">iOS · Android · Windows · macOS · Linux</div>
         <h3>Hiddify</h3>
         <ol>
-          <li>Install Hiddify for your device.</li>
-          <li>Tap <b>New profile</b> → <b>Add from clipboard</b>.</li>
-          <li>Tap the big connect button; Hiddify picks the best server for you.</li>
+          <li data-i18n="k35">Install Hiddify for your device.</li>
+          <li data-i18n="k36">Tap <b>New profile</b> → <b>Add from clipboard</b>.</li>
+          <li data-i18n="k37">Tap the big connect button; Hiddify picks the best server for you.</li>
         </ol>
         <a href="https://github.com/hiddify/hiddify-app/releases" rel="noopener noreferrer" target="_blank">Download ↗</a>
       </div>
     </div>
     <div class="tips glass lift">
-      <h3>On 4G (MCI, Irancell, Rightel) and it times out?</h3>
+      <h3 data-i18n="k38">On 4G (MCI, Irancell, Rightel) and it times out?</h3>
       <ul>
-        <li>Update the subscription first. Servers are re-tested every hour and dead ones are removed.</li>
-        <li>Configs marked <b>CDN</b> already dial a Cloudflare IP that Iranian mobile networks currently let through (<code>188.114.97.6</code>). If one still fails, edit its address to <code>188.114.97.1</code>, <code>.3</code>, <code>.5</code> or <code>.8</code> and change nothing else.</li>
-        <li>Connects but nothing loads on MCI or Irancell? In v2rayNG or v2rayN, set <b>echConfigList</b> on a CDN config to <code>cloudflare-ech.com+udp://1.1.1.1</code> and turn Fragment off.</li>
-        <li><b>Reality</b> configs timing out? Try TLS Fragment on (Hiddify: TLS tricks → Fragment, length <code>10-30</code>, interval <code>10-20</code>).</li>
-        <li>Each operator filters differently, so a config can work on Wi-Fi and not on 4G (or the reverse). Try a few.</li>
+        <li data-i18n="k39">Update the subscription first. Servers are re-tested every hour and dead ones are removed.</li>
+        <li data-i18n="k40">Configs marked <b>CDN</b> already dial a Cloudflare IP that Iranian mobile networks currently let through (<code>188.114.97.6</code>). If one still fails, edit its address to <code>188.114.97.1</code>, <code>.3</code>, <code>.5</code> or <code>.8</code> and change nothing else.</li>
+        <li data-i18n="k41">Connects but nothing loads on MCI or Irancell? In v2rayNG or v2rayN, set <b>echConfigList</b> on a CDN config to <code>cloudflare-ech.com+udp://1.1.1.1</code> and turn Fragment off.</li>
+        <li data-i18n="k45"><b>Reality</b> configs timing out? Try TLS Fragment on (Hiddify: TLS tricks → Fragment, length <code>10-30</code>, interval <code>10-20</code>).</li>
+        <li data-i18n="k46">Each operator filters differently, so a config can work on Wi-Fi and not on 4G (or the reverse). Try a few.</li>
       </ul>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  <p><b>Digital VPN</b> · Free configs refreshed hourly</p>
-  <p>Free servers come from public lists and are run by third parties. Don't send passwords or private data over a server you don't trust.</p>
-  <p>No trackers, no cookies, no analytics.</p>
+  <p data-i18n="k47"><b>Digital VPN</b> · Free configs refreshed hourly</p>
+  <p data-i18n="k48">Free servers come from public lists and are run by third parties. Don't send passwords or private data over a server you don't trust.</p>
+  <p data-i18n="k49">No trackers, no cookies, no analytics.</p>
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+<div class="toast" id="toast" role="status" aria-liv{"k0": "کانفیگ رایگان", "k1": "ساخت پلن", "k2": "آموزش", "k3": "در حال بررسی سرورها…", "k4": "کانفیگ V2Ray رایگان، <em>تست‌شده هر ساعت</em>", "k5": "انتخاب‌شده برای ایران و اینترنت همراه: سرورهای Cloudflare و Reality روی پورت ۴۴۳، مرتب‌شده بر اساس دسترسی از داخل ایران. هر کانفیگ هر ساعت دو بار با ترافیک واقعی تست می‌شود.", "k6": "دیدن کانفیگ‌ها", "k7": "فعال", "k8": "کشور", "k9": "آخرین بررسی", "k10": "با یک لینک، همه سرورهای فعال به برنامه‌تان اضافه می‌شوند.", "k11": "لینک اشتراک (Subscription)", "k12": "کپی لینک اشتراک", "k13": "کپی همه کانفیگ‌ها", "k14": "کد QR را با گوشی دیگر اسکن کنید، یا لینک را به‌عنوان اشتراک در برنامه وارد کنید و آپدیت بزنید.", "k15": "در حال بارگذاری کانفیگ‌ها…", "k16": "رایگان. کشور و تعداد روز را انتخاب کنید و کانفیگ خودتان را بگیرید. هر سرور دو بار با یوتیوب، اینستاگرام، تیک‌تاک و واتساپ تست شده است.", "k17": "رایگان", "k18": "نام کانفیگ شما این‌طور خواهد بود", "k19": "دریافت پلن رایگان", "k20": "کانفیگ شما", "k21": "کپی کانفیگ", "k22": "تایم‌اوت شد؟ یکی دیگر", "k23": "کانفیگ را کپی کنید و در برنامه وارد کنید، یا کد QR را اسکن کنید. حجم نامحدود است چون این‌ها سرورهای رایگان و اشتراکی‌اند. اگر تایم‌اوت شد، «یکی دیگر» را بزنید، یا کنار هر کانفیگی در لیست که برایتان کار می‌کند «پلن» را بزنید.", "k24": "نحوه اتصال", "k25": "اول لینک اشتراک را کپی کنید، بعد مراحل برنامه خود را دنبال کنید.", "k26": "Streisand را از اپ‌استور نصب کنید.", "k27": "روی <b>+</b> ← <b>Add from clipboard</b> بزنید (یا Subscription ← لینک را وارد کنید).", "k28": "صفحه را پایین بکشید تا به‌روز شود، یک سرور انتخاب کنید، اتصال را بزنید و پروفایل VPN را تأیید کنید.", "k29": "V2Box را از اپ‌استور نصب کنید.", "k30": "<b>Configs</b> ← <b>+</b> ← <b>Add subscription</b> را باز کنید، لینک را وارد و ذخیره کنید.", "k31": "آپدیت را بزنید، یک سرور انتخاب کنید و <b>Connect</b> را روشن کنید.", "k32": "v2rayNG را نصب کنید (گوگل‌پلی یا گیت‌هاب).", "k33": "منو ☰ ← <b>Subscription group setting</b> ← <b>+</b>، لینک را وارد و ذخیره کنید.", "k34": "⋮ ← <b>Update subscription</b>، سپس ⋮ ← <b>Test all real delay</b>، سریع‌ترین را انتخاب و ▶ را بزنید.", "k35": "Hiddify را برای دستگاه خود نصب کنید.", "k36": "<b>New profile</b> ← <b>Add from clipboard</b> را بزنید.", "k37": "دکمه بزرگ اتصال را بزنید؛ Hiddify بهترین سرور را خودش انتخاب می‌کند.", "k38": "روی 4G (همراه اول، ایرانسل، رایتل) تایم‌اوت می‌دهد؟", "k39": "اول اشتراک را آپدیت کنید. سرورها هر ساعت دوباره تست می‌شوند و خراب‌ها حذف می‌شوند.", "k40": "کانفیگ‌های <b>CDN</b> از قبل به یک IP کلادفلر وصل می‌شوند که فعلاً روی اینترنت همراه ایران باز است (<code>188.114.97.6</code>). اگر باز هم وصل نشد، آدرس را به <code>188.114.97.1</code>، <code>.3</code>، <code>.5</code> یا <code>.8</code> تغییر دهید و چیز دیگری را عوض نکنید.", "k41": "روی همراه اول یا ایرانسل وصل می‌شود ولی چیزی باز نمی‌شود؟ در v2rayNG یا v2rayN، مقدار <b>echConfigList</b> کانفیگ CDN را <code>cloudflare-ech.com+udp://1.1.1.1</code> بگذارید و Fragment را خاموش کنید.", "k42": "۱. موقعیت ", "k43": "حجم ", "k44": "۲. مدت اعتبار ", "k45": "کانفیگ‌های <b>Reality</b> تایم‌اوت می‌دهند؟ TLS Fragment را روشن کنید (Hiddify: TLS tricks ← Fragment، طول <code>10-30</code>، فاصله <code>10-20</code>).", "k46": "هر اپراتور فیلترینگ متفاوتی دارد، پس ممکن است کانفیگی روی وای‌فای کار کند و روی 4G نه (یا برعکس). چند تا را امتحان کنید.", "k47": "<b>Digital VPN</b> · کانفیگ رایگان، به‌روز هر ساعت", "k48": "سرورهای رایگان از لیست‌های عمومی می‌آیند و توسط دیگران اداره می‌شوند. رمز عبور یا اطلاعات خصوصی را از سروری که به آن اعتماد ندارید نفرستید.", "k49": "بدون ردیاب، بدون کوکی، بدون آنالیتیکس."}nt را خاموش کنید.", "k42": "۱. موقعیت ", "k43": "حجم ", "k44": "۲. مدت اعتبار "},DYN={"Copy": "کپی", "Copied": "کپی شد", "Plan": "پلن", "Config copied": "کانفیگ کپی شد", "Copy failed": "کپی نشد", "servers online": "سرور فعال", "checked": "بررسی", "Show more": "بیشتر", "left": "مانده", "day": "روز", "days": "روز", "Unlimited": "نامحدود"};
+const T=w=>LANG==='fa'&&DYN[w]?DYN[w]:w;
+(function(){const b=document.getElementById('langBtn');b.textContent=LANG==='fa'?'English':'فارسی';
+b.onclick=()=>{localStorage.setItem('dv-lang',LANG==='fa'?'en':'fa');location.reload()};
+if(LANG!=='fa')return;const h=document.documentElement;h.lang='fa';h.dir='rtl';
+document.querySelectorAll('[data-i18n]').forEach(e=>{const v=FA[e.dataset.i18n];if(v)e.innerHTML=v});
+const st=document.createElement('style');st.textContent='body{font-family:Tahoma,"Vazirmatn",system-ui,sans-serif}code,.urlbox,.preview,#subUrl,#planUrl{direction:ltr;unicode-bidi:isolate}';document.head.appendChild(st)})();
+</script>
 <script>
 /* ---------- tiny QR encoder (byte mode, ECC M, versions 1-40) ---------- */
 const QR=(()=>{
@@ -470,7 +477,7 @@ document.querySelectorAll('[data-copy-sub]').forEach(b=>b.onclick=async()=>toast
 
 /* ---------- configs ---------- */
 let ALL=[],filter='all',shown=12;
-function ago(iso){const s=(Date.now()-Date.parse(iso))/1000;if(!isFinite(s))return '—';if(s<90)return 'just now';const m=Math.round(s/60);if(m<60)return m+'m ago';const h=Math.round(m/60);return h<48?h+'h ago':Math.round(h/24)+'d ago'}
+function ago(iso){const s=(Date.now()-Date.parse(iso))/1000;if(!isFinite(s))return '—';const F=LANG==='fa';if(s<90)return F?'همین الان':'just now';const m=Math.round(s/60);if(m<60)return F?m+' دقیقه پیش':m+'m ago';const h=Math.round(m/60);return h<48?(F?h+' ساعت پیش':h+'h ago'):(F?Math.round(h/24)+' روز پیش':Math.round(h/24)+'d ago')}
 function render(){
   const rows=ALL.filter(c=>filter==='all'||c.protocol===filter),list=$('#list');
   if(!rows.length){list.innerHTML='<div class="empty glass">No working configs right now. The next check runs within the hour.</div>';$('#moreBtn').hidden=true;return}
@@ -478,14 +485,14 @@ function render(){
     return `<div class="cfg glass lift"><div class="meta"><div class="top"><span class="proto">${esc(PNAME[c.protocol]||c.protocol)}</span>
       <span class="cc">${flag(c.country)} ${esc(cname(c.country))}</span>${c.kind?`<span class="badge">${esc(KIND[c.kind]||c.kind)}</span>`:''}${c.mbps?`<span class="lat g">⚡ ${esc(c.mbps)} Mbps</span>`:''}${c.iran_checked?`<span class="badge" title="Reached from inside Iran in the last 3 days">🇮🇷 ✓${c.iran_mobile?' '+esc(c.iran_mobile):''}</span>`:''}</div>
       <div class="rmk" title="${esc(c.remark)}">${esc(c.remark)}</div></div>
-      <div style="display:flex;gap:6px"><button class="copy mkplan" type="button" data-i="${i}" aria-label="Make a plan from ${esc(c.remark)}">Plan</button>
-      <button class="copy" type="button" data-i="${i}" aria-label="Copy ${esc(c.remark)}">Copy</button></div></div>`}).join('');
+      <div style="display:flex;gap:6px"><button class="copy mkplan" type="button" data-i="${i}" aria-label="Make a plan from ${esc(c.remark)}">${T('Plan')}</button>
+      <button class="copy" type="button" data-i="${i}" aria-label="Copy ${esc(c.remark)}">${T('Copy')}</button></div></div>`}).join('');
   tiltAll();
-  const more=$('#moreBtn');more.hidden=rows.length<=shown;more.textContent=`Show more (${rows.length-shown} left)`;
+  const more=$('#moreBtn');more.hidden=rows.length<=shown;more.textContent=`${T('Show more')} (${rows.length-shown} ${T('left')})`;
 }
 $('#list').addEventListener('click',async e=>{const pb=e.target.closest('.mkplan');if(pb){const c=ALL[+pb.dataset.i];if(c.country){CC=c.country;QUEUE=[];countries()}makePlan(c);return}
   const b=e.target.closest('.copy');if(!b)return;const ok=await copy(ALL[+b.dataset.i].link);
-  if(ok){b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1500)}toast(ok?'Config copied':'Copy failed')});
+  if(ok){b.textContent=T('Copied');b.classList.add('ok');setTimeout(()=>{b.textContent=T('Copy');b.classList.remove('ok')},1500)}toast(T(ok?'Config copied':'Copy failed'))});
 $('#moreBtn').onclick=()=>{shown+=12;render()};
 $('#copyAll').onclick=async()=>toast(ALL.length&&await copy(ALL.map(c=>c.link).join('\n'))?`${ALL.length} configs copied`:'Nothing to copy yet');
 function chips(){const counts={all:ALL.length};ALL.forEach(c=>counts[c.protocol]=(counts[c.protocol]||0)+1);
@@ -495,7 +502,7 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 fetch('sub/configs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
   ALL=(d.configs||[]).filter(c=>c&&c.link);  /* file order: reached-from-Iran first; all passed the test twice */
   $('#stCount').textContent=ALL.length;$('#stLat').textContent=new Set(ALL.map(c=>c.country).filter(Boolean)).size||'—';
-  $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} servers online · checked ${ago(d.updated_at)}`;
+  $('#stAge').textContent=ago(d.updated_at);$('#heroStatus').textContent=`${ALL.length} ${T('servers online')} · ${T('checked')} ${ago(d.updated_at)}`;
   chips();render();countries();
 }).catch(()=>{$('#list').innerHTML='<div class="empty glass">Couldn\'t load the config list. The subscription link above still works.</div>';$('#heroStatus').textContent='Tested every hour'});
 
@@ -509,7 +516,7 @@ let LAST=null,CC='',QUEUE=[];
 /* plan remark: 🔋♾️|📆 180d|Digital VPN|🇺🇸 United States */
 const planName=(n,cc)=>`🔋♾️|📆 ${n}d|Digital VPN`+(cc?`|${flag(cc)} ${cname(cc)}`:'');
 function plan(){const n=+days.value;
-  $('#daysOut').textContent=n+(n===1?' day':' days');
+  $('#daysOut').textContent=n+' '+T(n===1?'day':'days');
   $('#preview').textContent=planName(n,CC);
   document.querySelectorAll('#dayPresets .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.d===n)));
   $('#planOut').hidden=true;fill(days)}
