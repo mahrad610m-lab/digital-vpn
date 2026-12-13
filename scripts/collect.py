@@ -537,12 +537,11 @@ async def main() -> int:
     alive = [(l, link, info) for (link, info), l in zip(stage, lat) if l is not None]
     print(f"[tcp+tls] {len(alive)}/{len(stage)} reachable in {time.time() - t0:.0f}s")
 
-    # MCI-only mode (Mahrad 2026-12-13: every config and plan must suit MCI 4G)
-    alive = [a for a in alive if mci_likely({"link": a[1], "info": a[2]})]
-    print(f"[mci] {len(alive)} MCI-type candidates reachable")
+    # all countries again (Mahrad 2026-12-13 17:00); MCI-type tested and ranked first
+    print(f"[mci] {sum(1 for a in alive if mci_likely({'link': a[1], 'info': a[2]}))} MCI-type candidates reachable")
     # pick pass-1 set: Iran-evidenced first, then round-robin by guessed country
     by_cc = defaultdict(list)
-    for a in sorted(alive, key=lambda a: (not a[2].get("op"), not a[2]["iran"], a[2]["cls"] != "cdn", a[0] > SORT_LATENCY_MS, a[0])):
+    for a in sorted(alive, key=lambda a: (not a[2].get("op"), not mci_likely({"link": a[1], "info": a[2]}), not a[2]["iran"], a[2]["cls"] != "cdn", a[0] > SORT_LATENCY_MS, a[0])):
         by_cc["CDN" if a[2]["cls"] == "cdn" else (a[2]["geo"] or "?")].append(a)
     test, r = [], 0
     # countries that had fewer than 3 configs last run get extra test slots
@@ -595,7 +594,6 @@ async def main() -> int:
         if not re.fullmatch(r"[A-Z]{2}", cc) or cc in ("XX", "T1"):
             continue
         rows.append(dict(lat=lat_ms, link=link, info=info, mbps=mbps, cc=cc))
-    rows = [x for x in rows if mci_likely(x)]
     # speed floor 5 Mbps (Mahrad wants them fast); user-verified MCI configs always stay
     rows = [x for x in rows if x["mbps"] >= 5 or x["info"].get("mobile") == "MCI"]
     rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not mci_likely(x), not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
