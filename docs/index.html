@@ -534,8 +534,8 @@ function makePlan(pick){LAST=pick;
 /* only published (double-tested) configs of the chosen country; Try another walks through all of them before repeating */
 $('#getPlan').onclick=()=>{if(!ALL.length){toast('Configs still loading');return}
   const inCC=ALL.filter(c=>(c.country||'')===CC);if(!inCC.length){toast('Pick a location first');return}
-  if(!QUEUE.length||QUEUE.some(c=>!inCC.includes(c))){const ir=inCC.filter(c=>c.iran_checked).sort(()=>Math.random()-.5),rest=inCC.filter(c=>!c.iran_checked).sort(()=>Math.random()-.5);
-    QUEUE=ir.concat(rest);if(QUEUE.length>1&&QUEUE[0]===LAST)QUEUE.push(QUEUE.shift())}
+  if(!QUEUE.length||QUEUE.some(c=>!inCC.includes(c))){const sh=a=>a.sort(()=>Math.random()-.5),mci=sh(inCC.filter(c=>c.iran_mobile==='MCI')),ir=sh(inCC.filter(c=>c.iran_checked&&c.iran_mobile!=='MCI')),rest=sh(inCC.filter(c=>!c.iran_checked));
+    QUEUE=mci.concat(ir,rest);if(QUEUE.length>1&&QUEUE[0]===LAST)QUEUE.push(QUEUE.shift())}
   makePlan(QUEUE.shift());if(inCC.length===1)toast('Only one config in this country right now')};
 $('#againPlan').onclick=()=>$('#getPlan').click();
 /* ---------- 3D: card tilt (mouse/pen only) + scroll parallax; off when Reduce Motion is on ---------- */

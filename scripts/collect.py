@@ -383,6 +383,17 @@ async def main() -> int:
         except Exception as e:
             print(f"[source] FAILED {url}: {e}", file=sys.stderr)
     tg_links, tg_ops = set(), {}
+    # configs Mahrad confirmed on MCI 4G: always candidates, ranked first
+    try:
+        mv = [l.strip() for l in (Path(__file__).resolve().parent.parent / "docs/sub/mci_verified.txt").read_text().splitlines()
+              if LINK_RE.fullmatch(l.strip())]
+    except Exception:
+        mv = []
+    print(f"[mci] {len(mv)} user-verified MCI configs")
+    links = mv + links
+    for l in mv:
+        tg_ops[l] = "MCI"
+    iran_links.update(mv)
     for ch in TG_CHANNELS:
         try:
             import html as _html
@@ -562,7 +573,7 @@ async def main() -> int:
         if not re.fullmatch(r"[A-Z]{2}", cc) or cc in ("XX", "T1"):
             continue
         rows.append(dict(lat=lat_ms, link=link, info=info, mbps=mbps, cc=cc))
-    rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
+    rows.sort(key=lambda x: (x["info"]["mobile"] != "MCI", "flow=xtls-rprx-vision" not in x["link"] or x["info"]["port"] != 443, not x["info"]["iran"], x["info"]["mobile"] is None, -x["mbps"]))
 
     # round-robin by country so every location gets configs
     by = defaultdict(list)
@@ -574,7 +585,7 @@ async def main() -> int:
             if r < len(by[cc]) and len(picked) < KEEP:
                 picked.append(by[cc][r])
         r += 1
-    picked.sort(key=lambda x: (x["info"]["mobile"] != "MCI", not x["info"]["iran"], x["info"]["mobile"] is None, x["cc"], -x["mbps"]))
+    picked.sort(key=lambda x: (x["info"]["mobile"] != "MCI", "flow=xtls-rprx-vision" not in x["link"] or x["info"]["port"] != 443, not x["info"]["iran"], x["info"]["mobile"] is None, x["cc"], -x["mbps"]))
 
     if not picked:
         print("[done] nothing passed; keeping previous output", file=sys.stderr)
