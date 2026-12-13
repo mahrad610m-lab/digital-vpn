@@ -13,11 +13,15 @@ jobs:
           import sys,json; sys.path.insert(0,'scripts'); import own, xraytest
           ob=xraytest.outbound(own.variants()[0][0],"o0"); print(json.dumps(ob))
           ob["tag"]="o0"
-          json.dump({"log":{"loglevel":"debug"},"inbounds":[{"port":10808,"listen":"127.0.0.1","protocol":"socks"}],"outbounds":[ob]},open("c.json","w"))
+          json.dump({"log":{"loglevel":"debug"},"inbounds":[{"port":10808,"listen":"127.0.0.1","protocol":"socks","settings":{"udp":True}},{"port":5353,"listen":"127.0.0.1","protocol":"dokodemo-door","settings":{"address":"8.8.8.8","port":53,"network":"tcp,udp"}}],"outbounds":[ob]},open("c.json","w"))
           PY
           ./xray run -c c.json > xl.txt 2>&1 &
           sleep 2
-          curl -sv -m 15 --socks5-hostname 127.0.0.1:10808 https://www.youtube.com/generate_204 -o /dev/null 2>&1 | tail -15
+          curl -s -m 15 -o /dev/null -w 'g204 %{http_code}\n' --socks5-hostname 127.0.0.1:10808 https://www.youtube.com/generate_204
           curl -s -m 15 --socks5-hostname 127.0.0.1:10808 http://ip-api.com/line/?fields=countryCode,query
           curl -s -m 15 --socks5-hostname 127.0.0.1:10808 -o /dev/null -w "speed %{speed_download}\n" https://proof.ovh.net/files/10Mb.dat
-          tail -40 xl.txt
+          dig +short +time=5 @127.0.0.1 -p 5353 www.youtube.com || echo DNSFAIL
+          curl -s -m 15 --socks5-hostname 127.0.0.1:10808 -o /dev/null -w "yt %{http_code}\n" https://www.youtube.com/
+          curl -s -m 15 --socks5-hostname 127.0.0.1:10808 -o /dev/null -w "ytimg %{http_code}\n" https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg
+          curl -s -m 15 --socks5-hostname 127.0.0.1:10808 -o /dev/null -w "gv %{http_code}\n" https://redirector.googlevideo.com/
+          tail -25 xl.txt
